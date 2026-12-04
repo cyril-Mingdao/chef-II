@@ -1,72 +1,755 @@
 <!DOCTYPE html>
-<!--THEMESHELL-->
 <!--
-  廚子 Part 2
+  【著作權聲明】
+  廚子𠢕煮食（II） — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
-  按鈕列外框（2026-12-02）：右側（直螢幕在頂端）固定放「全螢幕」「QR code」圖示鈕（原網頁已有全螢幕鈕者只放 QR code），
-  原網頁 page.html 在其餘區域重新排版，按鈕永遠不會擋到網頁內容。
-  本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用。
+  2026-12-04 v1 重新美編：黑、黃、白主視覺，chef-I／chef-II 共用同一版型（tools/build.py 產生）；
+  封面改為網頁自繪（鼎＋六個煮食動詞），獨立入口頁（只有按「開始遊戲」才進入）；
+  房子、全螢幕、QR code、題目一覽、回入口頁鈕融入頂欄；Round 說明、動詞表（點一下放大）、作答說明、
+  看圖題（點「？」看答案、A～J 點選對答案）、句子填空（點句子看答案）、近義詞表各自重新排版，文字自動縮放不溢出；
+  題目、答案、作答音效、抽籤連結、上一頁／下一頁、鍵盤與左右滑動換頁與舊版相同。
+  【引用來源】
+  網頁中使用之圖片蒐集自網路，著作權屬各原權利人，僅限於教學使用。
+  全頁字型使用「豆腐烏 Tauhu Oo 20.05」子集（https://tauhu.tw/ ，SIL Open Font License 1.1，見 fonts/OFL.txt）。
+  本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用；前述引用之他人作品，著作權仍屬各原權利人。
+  未經著作權人書面授權，不得重製、改作、散布或修改本網頁之全部或一部分。
 -->
-<html lang="zh-Hant-TW">
+<html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="author" content="詹宗龍（臺中明道中學）">
 <meta name="copyright" content="© 2026 詹宗龍（臺中明道中學）。保留一切權利。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>廚子 Part 2</title>
+<link rel="preload" href="fonts/tauhu-oo.woff2" as="font" type="font/woff2" crossorigin>
 <!--FAVICON--><link rel="icon" type="image/png" sizes="192x192" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><!--/FAVICON-->
 <style>
-html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#111}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:row}
-#pg{flex:1 1 auto;min-width:0;min-height:0;width:100%;height:100%;border:0;display:block;background:#fff}
-#rail{flex:0 0 52px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;background:#111;border-left:2px solid #FFD400}
-#rail button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:40px;margin:0;padding:0;background:#111;color:#FFD400;border:2px solid #FFD400;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#rail .qi{width:20px;height:20px;color:currentColor}
-#rail button:hover,#rail button:focus-visible{background:#FFD400;color:#111;outline:none}
+@font-face{font-family:"TauhuOo";src:url(fonts/tauhu-oo.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{
+  --black:#111111; --yellow:#FFD400; --white:#FFFFFF; --g1:#2A2A2A; --g2:#F5F5F5; --muted:#9a9a9a;
+  --ok:#1f9d55; --ng:#d64545;
+  --gap:clamp(8px,1.8vmin,22px); --r:clamp(12px,2vmin,22px);
+  --font:"TauhuOo","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--black);color:var(--white);font-family:var(--font)}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input,select,textarea,table{font-family:inherit}
+
+/* ── 頂欄 ── */
+.top{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);border-bottom:2px solid var(--g1)}
+.qno{flex:0 0 auto;background:var(--yellow);color:var(--black);font-weight:900;font-size:clamp(14px,3vmin,28px);line-height:1;padding:.32em .7em;border-radius:999px;white-space:nowrap}
+.title{flex:1 1 auto;min-width:0;font-weight:900;font-size:clamp(16px,3.4vmin,32px);letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title b{color:var(--yellow)}
+.count{flex:0 0 auto;font-weight:900;font-size:clamp(14px,3vmin,28px);color:var(--yellow);white-space:nowrap;font-variant-numeric:tabular-nums}
+.count small{color:var(--muted);font-size:.7em;margin-left:.15em}
+.tools{flex:0 0 auto;display:flex;gap:clamp(4px,1vmin,10px)}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:clamp(32px,5.4vmin,46px);height:clamp(32px,5.4vmin,46px);padding:0;border-radius:10px;background:var(--black);color:var(--yellow);border:2px solid var(--yellow);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ibtn .qi{width:55%;height:55%}
+.ibtn:hover,.ibtn:focus-visible{background:var(--yellow);color:var(--black);outline:none}
 #tqrf .ex{display:none}#tqrf.on .en{display:none}#tqrf.on .ex{display:inline}
-@media (orientation:portrait){#wrap{flex-direction:column}#rail{order:-1;flex:0 0 48px;flex-direction:row;justify-content:flex-end;padding:0 8px;border-left:0;border-bottom:2px solid #FFD400}}
-#tqrfull{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:#fff;color:#111;cursor:pointer;padding:1.5vh 2vw 1vh;box-sizing:border-box;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+.bar{flex:0 0 auto;height:clamp(4px,.8vmin,8px);background:var(--g1)}
+.bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .4s ease}
+body.is-cover .qno,body.is-cover .count,body.is-cover .title{visibility:hidden}
+/* 入口頁：不顯示進度條、換頁鈕、題目一覽、回入口頁鈕（只能按「開始遊戲」進入） */
+body.is-cover .bar,body.is-cover .nav-btn,body.is-cover #listBtn,body.is-cover #homeBtn{display:none}
+body.is-cover .nav{border-top-color:transparent}
+@media (max-width:420px){.title{display:none}.top{gap:6px}.count{margin-left:auto}}
+
+/* ── 舞台 ── */
+.stage{flex:1 1 auto;position:relative;min-height:0;container-type:size;z-index:0;isolation:isolate}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.slide.active{opacity:1;pointer-events:auto}
+/* 只排版目前這一頁（其他頁不參與版面計算，換頁與文字縮放才快） */
+.slide{contain:strict}
+.slide:not(.active){content-visibility:hidden}
+
+/* ── 共用：卡片、標籤、翻牌、文字縮放 ── */
+.card{position:relative;background:var(--white);color:var(--black);border-radius:var(--r);overflow:hidden;min-height:0;min-width:0}
+.tag{position:absolute;top:0;left:0;background:var(--black);color:var(--yellow);font-weight:900;font-size:clamp(11px,2vmin,19px);line-height:1;padding:.45em .8em;border-bottom-right-radius:calc(var(--r)*.8);white-space:nowrap;z-index:1}
+.box{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden;contain:strict}
+.fit{font-weight:900;line-height:1.15;white-space:nowrap;text-align:center}
+.fit.wrap{width:92%;white-space:normal;line-height:1.4}
+.ans{position:relative;border-radius:var(--r);overflow:hidden;min-height:0;min-width:0;background:var(--g1)}
+.ans .val{position:absolute;inset:0;background:var(--white);color:var(--black);border-radius:var(--r);display:flex;flex-direction:column;padding:calc(var(--gap) + 1.4em) var(--gap) var(--gap);opacity:0;transform:scale(.92);transition:opacity .35s ease,transform .35s ease;box-shadow:inset 0 0 0 clamp(5px,1vmin,10px) var(--yellow)}
+.ans .val .tag{background:var(--yellow);color:var(--black)}
+.ans .val>.box{flex:1 1 0}
+.ans .val>.box.let{flex:.9 1 0}
+.ans .val>.box.let .fit{background:var(--black);color:var(--yellow);padding:.08em .55em;border-radius:.25em;line-height:1.2}
+.ans .val>.box.sub{flex:.6 1 0;color:#444}
+.ans .val>.box.sub .fit{font-weight:700}
+.ans.revealed .val{opacity:1;transform:none;animation:pop .5s ease}
+@keyframes pop{0%{transform:translateY(16px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.flip{position:absolute;inset:0;z-index:2;width:100%;border:0;border-radius:var(--r);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;transition:opacity .3s ease,transform .3s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent;background:var(--yellow);color:var(--black);padding:4px}
+.flip .big{font-weight:900;font-size:min(11vmin,110px,46cqh);line-height:1;white-space:nowrap}
+.flip .hint{font-size:clamp(10px,1.8vmin,17px);font-weight:700;background:var(--black);color:var(--yellow);padding:.35em .9em;border-radius:999px;white-space:nowrap}
+.flip:hover,.flip:focus-visible{outline:none;box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--black)}
+.flip:active{transform:scale(.98)}
+.flip.hidden{opacity:0;transform:scale(.9);pointer-events:none}
+@media (max-height:520px){.flip .hint{display:none}}
+.multi{position:absolute;top:0;right:0;z-index:3;background:var(--black);color:var(--yellow);font-weight:900;font-size:clamp(11px,2vmin,19px);line-height:1;padding:.45em .8em;border-bottom-left-radius:calc(var(--r)*.8);white-space:nowrap;box-shadow:0 0 0 2px var(--yellow)}
+.c-btn{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;font-weight:900;line-height:1;padding:.7em 1.3em;border-radius:14px;border:2px solid var(--yellow);background:var(--yellow);color:var(--black);cursor:pointer;text-decoration:none;transition:transform .15s ease,background .2s ease}
+.c-btn:hover,.c-btn:focus-visible{outline:none;transform:translateY(-2px);background:var(--white);border-color:var(--white);color:var(--black)}
+.c-btn svg{width:1em;height:1em;flex:0 0 auto}
+
+/* ── 封面（自繪） ── */
+.cover{display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:center;align-items:center;column-gap:clamp(28px,5cqw,110px);padding:clamp(14px,4vmin,56px) clamp(16px,4cqw,72px);overflow:hidden}
+.cover::before{content:"煮";position:absolute;right:-.12em;bottom:-.3em;font-size:min(72vmin,620px);font-weight:900;line-height:1;color:var(--white);opacity:.04;pointer-events:none}
+.c-text{position:relative;display:flex;flex-direction:column;gap:clamp(8px,2vmin,22px);min-width:0}
+.c-kicker{align-self:flex-start;font-weight:900;font-size:clamp(12px,2.2vmin,20px);letter-spacing:.2em;color:var(--black);background:var(--yellow);padding:.35em .8em;border-radius:6px;white-space:nowrap}
+.c-title{display:flex;align-items:center;gap:.25em;font-weight:900;font-size:clamp(34px,min(12cqh,6cqw),160px);line-height:1.05;letter-spacing:.04em;white-space:nowrap}
+.c-title b{color:var(--yellow)}
+.c-part{display:inline-flex;align-items:center;justify-content:center;font-size:.5em;min-width:1.5em;height:1.5em;padding:0 .3em;border:.08em solid var(--yellow);color:var(--yellow);border-radius:.3em;letter-spacing:0;font-family:Georgia,"Times New Roman",serif}
+.c-roma{font-size:clamp(16px,min(5cqh,2.6cqw),50px);font-weight:700;color:var(--yellow);letter-spacing:.03em;white-space:nowrap}
+.c-desc{font-size:clamp(13px,min(3.2cqh,1.75cqw),27px);color:#ddd;line-height:1.6;max-width:24em}
+.c-desc em{font-style:normal;color:var(--black);background:var(--yellow);padding:0 .3em;border-radius:4px;font-weight:900;white-space:nowrap}
+.c-actions{display:flex;flex-wrap:wrap;gap:clamp(8px,1.6vmin,16px);margin-top:clamp(4px,1vmin,12px)}
+.cover .c-btn{font-size:clamp(16px,min(4.6cqh,2.6cqw),38px)}
+.c-meta{font-size:clamp(11px,min(2.2cqh,1.2cqw),18px);color:var(--muted);white-space:nowrap}
+.c-art{position:relative;width:min(46cqw,calc(88cqh * 1.273));min-width:0;display:flex;align-items:center;justify-content:center}
+.c-art svg{width:100%;height:auto;aspect-ratio:560/440;display:block;overflow:visible}
+.flow{stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:28}}
+.pulse{transform-box:fill-box;transform-origin:center bottom;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08,1.14)}}
+.steam{animation:steam 2.6s ease-in-out infinite}
+.steam:nth-child(2){animation-delay:.8s}.steam:nth-child(3){animation-delay:1.6s}
+@keyframes steam{0%{transform:translateY(14px);opacity:0}40%{opacity:.8}100%{transform:translateY(-22px);opacity:0}}
+.bob{animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (orientation:portrait){
+  .cover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-content:stretch;align-items:start;align-content:stretch;row-gap:clamp(10px,2cqh,24px)}
+  .c-art{width:100%;height:100%;min-height:0}
+  .c-art svg{width:auto;height:auto;max-width:100%;max-height:100%}
+  .c-text{align-items:center;text-align:center}
+  .c-kicker{align-self:center}
+  .c-title{justify-content:center;font-size:clamp(30px,11cqw,110px)}
+  .c-actions{justify-content:center}
+  .c-roma{font-size:clamp(15px,5cqw,40px)}
+  .c-desc{font-size:clamp(13px,3.8cqw,22px)}
+  .cover .c-btn{font-size:clamp(16px,5cqw,30px)}
+  .c-meta{font-size:clamp(10px,2.9cqw,16px);white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){.flow,.pulse,.steam,.bob{animation:none}}
+
+/* ── 回合說明（Round） ── */
+.ri{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);justify-content:center;align-items:center;column-gap:clamp(20px,5cqw,96px);padding:var(--gap) clamp(16px,5cqw,90px)}
+.ri .rl{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(8px,2.4cqh,26px)}
+.ri .rnd{display:flex;align-items:flex-end;gap:.12em;font-weight:900;line-height:.86;white-space:nowrap}
+.ri .rnd .w{font-size:min(10cqh,5.6cqw);color:var(--white);letter-spacing:.06em;padding-bottom:.18em}
+.ri .rnd .n{font-size:min(34cqh,18cqw);color:var(--yellow);font-family:Georgia,"Times New Roman",serif}
+.ri .rs{font-size:min(7.5cqh,4.2cqw);font-weight:900;white-space:nowrap;background:var(--yellow);color:var(--black);padding:.12em .5em;border-radius:.25em}
+.ri .c-btn{font-size:min(5cqh,2.8cqw)}
+.ri .rr{display:flex;flex-direction:column;gap:clamp(8px,2.2cqh,22px);min-width:0;max-width:min(62cqw,980px)}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.7em;background:var(--g1);border-radius:var(--r);padding:.7em 1em;font-size:min(4.4cqh,2.3cqw);font-weight:700;line-height:1.5}
+.rule i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--yellow);color:var(--black);font-weight:900}
+.gorder{display:flex;flex-direction:column;gap:.5em;font-size:min(4cqh,2.1cqw)}
+.gorder .gl{color:var(--yellow);font-weight:900;letter-spacing:.15em}
+.gorder .gs{display:flex;align-items:center;flex-wrap:nowrap;gap:.35em}
+.gorder .g{display:inline-flex;align-items:center;justify-content:center;width:2.4em;height:2.4em;border-radius:.4em;background:var(--white);color:var(--black);font-weight:900;font-size:1.35em;flex:0 0 auto}
+.gorder .g:first-child{background:var(--yellow)}
+.gorder .ar{color:var(--muted);font-weight:900}
+@media (orientation:portrait){
+  .ri{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;row-gap:clamp(14px,3cqh,32px);padding:var(--gap) clamp(12px,4cqw,40px)}
+  .ri .rl{align-items:center}
+  .ri .rnd .w{font-size:9cqw}.ri .rnd .n{font-size:26cqw}
+  .ri .rs{font-size:7cqw}.ri .c-btn{font-size:5cqw}
+  .ri .rr{max-width:none;width:100%}
+  .rule{font-size:clamp(13px,3.9cqw,22px)}
+  .gorder{font-size:clamp(11px,3.2cqw,20px);align-items:center}
+}
+
+/* ── 動詞表（點一下放大） ── */
+.rf{display:grid;gap:var(--gap);padding:var(--gap);grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.vc{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border:0;border-radius:var(--r);cursor:pointer;padding:calc(var(--gap)*.6) calc(var(--gap)*.6) calc(var(--gap)*.8);text-align:center;transition:transform .15s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
+.vc.d{background:var(--g1);color:var(--white);box-shadow:inset 0 0 0 2px #444}
+.vc.l{background:var(--white);color:var(--black)}
+.vc:hover,.vc:focus-visible{outline:none;transform:translateY(-3px);box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--yellow)}
+.vc .box.h{flex:1.25 1 0}
+.vc .box.r{flex:.5 1 0}
+.vc.d .box.r{color:var(--yellow)}
+.vc.l .box.r{color:#333}
+.vc .box.r .fit{font-weight:700}
+.vc .box.dd{flex:.85 1 0}
+.vc.d .box.dd{color:#cfcfcf}.vc.l .box.dd{color:#555}
+.vc .box.dd .fit{font-weight:500}
+.vc .lt{position:absolute;top:0;left:0;background:var(--yellow);color:var(--black);font-weight:900;font-size:clamp(11px,2vmin,19px);line-height:1;padding:.4em .65em;border-bottom-right-radius:calc(var(--r)*.8);border-top-left-radius:var(--r)}
+@media (orientation:portrait){.rf{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}}
+#pop{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vmin,36px);padding:clamp(20px,5vmin,60px);text-align:center;cursor:pointer;background:var(--black);color:var(--white);animation:pf .18s ease}
+#pop[hidden]{display:none}
+@keyframes pf{from{opacity:0}to{opacity:1}}
+#pop .ph{font-size:min(30vmin,40vw,280px);font-weight:900;line-height:1}
+#pop .pr{font-size:min(9vmin,9vw,96px);font-weight:900;letter-spacing:.04em;color:var(--yellow)}
+#pop .pd{font-size:min(5.4vmin,6vw,58px);line-height:1.5;max-width:90%;font-weight:700}
+#pop .px{position:absolute;bottom:clamp(10px,2.5vmin,26px);font-size:clamp(12px,1.8vmin,17px);color:var(--muted)}
+#pop.l{background:var(--white);color:var(--black)}
+#pop.l .pr{color:var(--black);background:var(--yellow);padding:0 .4em;border-radius:.2em}
+
+/* ── 作答說明 ── */
+.is{display:flex;align-items:center;justify-content:center;padding:var(--gap)}
+.is .panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,3cqh,34px);background:var(--yellow);color:var(--black);border-radius:calc(var(--r)*1.4);padding:clamp(20px,6cqh,70px) clamp(20px,6cqw,90px);max-width:94cqw;text-align:center}
+.is .l1{font-size:min(6.4cqh,4cqw);font-weight:700;white-space:nowrap}
+.is .l2{font-size:min(10cqh,6cqw);font-weight:900;white-space:nowrap}
+.is .fx{display:flex;align-items:center;gap:.4em;font-size:min(8cqh,5cqw);font-weight:900;white-space:nowrap}
+.is .fx span{background:var(--black);color:var(--yellow);padding:.15em .6em;border-radius:.3em}
+.is .fx b{font-size:1.1em}
+@media (orientation:portrait){.is .l1{font-size:5.6cqw}.is .l2{font-size:7.4cqw}.is .fx{font-size:7cqw}}
+
+/* ── 選項（A～J） ── */
+.og{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(var(--gap)*.7);min-height:0}
+.opt{position:relative;display:flex;align-items:center;gap:.4em;min-width:0;min-height:0;padding:0 .5em;border-radius:calc(var(--r)*.8);border:2px solid var(--g1);background:var(--g1);color:var(--white);cursor:pointer;font-weight:900;transition:background .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent;text-align:left}
+.opt .ol{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:min(6vmin,52px);height:min(6vmin,52px);border-radius:50%;background:var(--yellow);color:var(--black);font-size:min(3.6vmin,28px)}
+.opt .ot{flex:1 1 auto;display:flex;flex-direction:column;height:100%;min-width:0;padding:4px 0}
+.opt .ot .box.c{flex:1.2 1 0}
+.opt .ot .box.r{flex:.75 1 0;color:var(--yellow)}
+.opt .ot .box.r .fit{font-weight:700}
+button.opt:hover,button.opt:focus-visible{outline:none;border-color:var(--yellow)}
+.opt.static{cursor:default}
+.opt.correct{background:var(--ok);border-color:var(--ok)}
+.opt.correct .ol{background:var(--white);color:var(--ok)}
+.opt.correct .ot .box.r{color:var(--white)}
+.opt.wrong{background:var(--ng);border-color:var(--ng);animation:shake .45s ease}
+.opt.wrong .ol{background:var(--white);color:var(--ng)}
+.opt.wrong .ot .box.r{color:var(--white)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.opt.wrong{animation:none}}
+@media (orientation:portrait){.og{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr))}.opt .ol{width:min(7.5vw,40px);height:min(7.5vw,40px);font-size:min(4.4vw,22px)}}
+
+/* ── 看圖題 ── */
+.qs{display:grid;gap:var(--gap);padding:var(--gap);grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"pic ans" "og og"}
+.qs .pic{grid-area:pic;display:flex;align-items:center;justify-content:center;padding:calc(var(--gap) + 1.6em) var(--gap) var(--gap)}
+.qs .pic img{width:100%;height:100%;object-fit:contain;display:block;border-radius:calc(var(--r)*.5)}
+.qs .ans{grid-area:ans}
+.qs .og{grid-area:og}
+@media (orientation:portrait){.qs{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,.62fr) minmax(0,1.3fr);grid-template-areas:"pic" "ans" "og"}}
+
+/* ── 句子填空 ── */
+.fs{display:grid;gap:var(--gap);padding:var(--gap);grid-template-rows:minmax(0,.78fr) minmax(0,1.3fr)}
+.sc{display:flex;flex-direction:column;padding:calc(var(--gap) + 1.6em) var(--gap) var(--gap);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sc:focus-visible{outline:none;box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--yellow)}
+.sc .rd{position:absolute;top:0;right:0;display:flex;align-items:center;gap:.35em;background:var(--yellow);color:var(--black);font-weight:900;font-size:clamp(11px,2vmin,19px);line-height:1;padding:.3em .8em .3em .6em;border-bottom-left-radius:calc(var(--r)*.8)}
+.sc .rd svg{width:1.5em;height:1.5em}
+.sc .box.sq{flex:1.15 1 0}
+.sc .box.zh{flex:.42 1 0;color:#444}
+.sc .box.zh .fit{font-weight:700}
+.sc .box.zh .fit b{background:var(--black);color:var(--yellow);padding:0 .35em;border-radius:.2em;margin-right:.35em}
+.blank{display:inline-block;width:1.8em;height:1em;vertical-align:-.14em;margin:0 .12em;border-bottom:.12em solid var(--black);background:rgba(255,212,0,.6);border-radius:.12em .12em 0 0}
+.arow{flex:.8 1 0;display:flex;align-items:center;justify-content:center;gap:.45em;min-height:0;font-size:min(8.5cqh,4.6cqw);border-top:2px dashed #ddd;padding-top:calc(var(--gap)*.5)}
+.chipA{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:.12em .55em;border-radius:.3em;background:var(--g1);color:var(--white);font-weight:900;white-space:nowrap;min-width:2.2em;transition:background .3s ease,transform .3s ease}
+.chipA .c{font-size:1em}
+.chipA .r{font-size:.48em;font-weight:700;color:var(--yellow);margin-top:.15em}
+.chipA .r:empty{display:none}
+.chipA.v{background:var(--yellow);color:var(--black);animation:pop .45s ease}
+.chipA.v .r{color:#333}
+.chipA .q{display:inline}.chipA .a{display:none}
+.chipA.v .q{display:none}.chipA.v .a{display:inline-flex;flex-direction:column;align-items:center}
+.arow .hint{font-size:.42em;font-weight:700;background:var(--black);color:var(--yellow);padding:.35em .9em;border-radius:999px;white-space:nowrap}
+.sc.shown .arow .hint{display:none}
+@media (orientation:portrait){.fs{grid-template-rows:minmax(0,1fr) minmax(0,1.15fr)}.arow{font-size:min(4.6cqh,7cqw)}}
+
+/* ── 近義詞 ── */
+.ss{display:grid;gap:var(--gap);padding:var(--gap);grid-template-rows:minmax(0,.4fr) minmax(0,1.6fr)}
+.ss .tw{display:flex;align-items:center;justify-content:center;padding:calc(var(--gap) + 1.6em) var(--gap) var(--gap)}
+.sy{border-collapse:separate;border-spacing:.2em;font-weight:700;line-height:1.35;color:var(--black)}
+.sy td{background:var(--g2);padding:.35em .6em;border-radius:.35em;vertical-align:middle;text-align:left}
+.sy td.k{background:var(--yellow);font-weight:900;text-align:center;width:2.2em}
+.sy td.w{background:var(--black);color:var(--white);white-space:nowrap;text-align:center}
+.sy td.w b{display:block;font-size:1.35em;font-weight:900}
+.sy td.w small{display:block;color:var(--yellow);font-size:.85em}
+.sy td.m{max-width:calc(var(--mw,14) * 1em)}
+.sy td.e{max-width:calc(var(--mw,14) * .9em);font-weight:900}
+.sy tr.gap td{background:transparent;padding:0;height:.25em}
+@media (orientation:portrait){.ss{grid-template-rows:minmax(0,.75fr) minmax(0,1.6fr)}}
+
+/* ── 橫拿手機等矮畫面 ── */
+@media (orientation:landscape) and (max-height:520px){
+  .c-art{width:min(42cqw,calc(78cqh * 1.273))}
+  .cover{padding-top:8px;padding-bottom:8px}
+  .fs{grid-template-rows:minmax(0,.66fr) minmax(0,1.34fr)}
+  .sc{padding-top:calc(var(--gap) + 1.2em)}
+  .sc .box.zh{flex:.38 1 0}
+  .arow{flex:.7 1 0;font-size:min(9cqh,4cqw);padding-top:2px}
+  .chipA,.chipA.v .a{flex-direction:row!important;gap:.3em;align-items:baseline}
+  .chipA .r{margin-top:0;font-size:.6em}
+  .ss{grid-template-rows:minmax(0,.34fr) minmax(0,1.66fr)}
+  .og{grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:4px}
+  .opt{flex-direction:column;justify-content:center;gap:0;padding:3px 2px}
+  .opt .ol{position:absolute;top:3px;left:3px;width:min(4.4vmin,20px);height:min(4.4vmin,20px);font-size:min(3vmin,13px)}
+  .opt .ot{width:100%;padding:0}
+  .qs{grid-template-rows:minmax(0,1.7fr) minmax(0,.62fr)}
+  .fs{grid-template-rows:minmax(0,.5fr) minmax(0,1.5fr)}
+  .ss{grid-template-rows:minmax(0,.3fr) minmax(0,1.7fr)}
+  .ss .tw{padding-top:calc(var(--gap) + 1.2em)}
+  .sy td.w b,.sy td.w small{display:inline}
+  .sy td.w small{margin-left:.35em}
+}
+
+/* ── 題目一覽 ── */
+#list{position:fixed;inset:0;z-index:50;background:var(--black);display:flex;flex-direction:column;padding:clamp(12px,3vmin,36px);gap:clamp(10px,2vmin,20px)}
+#list[hidden]{display:none}
+.l-head{display:flex;align-items:center;gap:var(--gap)}
+.l-head h2{flex:1;font-size:clamp(20px,4vmin,36px);font-weight:900;letter-spacing:.1em;white-space:nowrap}
+.l-head h2 b{color:var(--yellow)}
+.l-grid{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(130px,20vmin,200px),1fr));gap:clamp(8px,1.6vmin,16px);align-content:start}
+.l-item{display:flex;align-items:center;gap:.6em;padding:.6em .8em;border-radius:12px;border:2px solid var(--g1);background:var(--g1);color:var(--white);cursor:pointer;font-size:clamp(14px,2.4vmin,21px);font-weight:900;white-space:nowrap;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.l-item span{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:999px;background:var(--black);color:var(--yellow);font-size:.75em}
+.l-item:hover,.l-item:focus-visible{outline:none;border-color:var(--yellow)}
+.l-item.cur{background:var(--yellow);border-color:var(--yellow);color:var(--black)}
+.l-item.cur span{background:var(--black)}
+.l-sec{grid-column:1/-1;color:var(--yellow);font-weight:900;font-size:clamp(13px,2.2vmin,19px);letter-spacing:.15em;margin-top:.4em;border-bottom:2px solid var(--g1);padding-bottom:.3em}
+
+/* ── 底欄 ── */
+.nav{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);border-top:2px solid var(--g1)}
+.nav-btn{flex:1 1 0;justify-content:center;display:inline-flex;align-items:center;gap:.4em;white-space:nowrap;font-weight:900;font-size:clamp(14px,2.8vmin,24px);line-height:1;padding:.6em 1.2em;border-radius:12px;border:2px solid var(--yellow);background:var(--yellow);color:var(--black);cursor:pointer;transition:transform .15s ease,background .2s ease}
+.nav-btn.ghost{background:var(--black);color:var(--yellow)}
+.nav-btn:hover:not(:disabled),.nav-btn:focus-visible:not(:disabled){outline:none;transform:translateY(-2px);background:var(--white);border-color:var(--white);color:var(--black)}
+.nav-btn:disabled{background:var(--g1);border-color:var(--g1);color:#666;cursor:not-allowed}
+.nav-btn svg{width:1em;height:1em;flex:0 0 auto}
+.copy{margin-left:auto;color:var(--muted);font-size:clamp(10px,1.6vmin,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+@media (max-width:520px){.nav-btn{padding:.6em .6em}.copy{font-size:10px;white-space:normal;max-width:8.6em;line-height:1.3}}
+.l-head .nav-btn{flex:0 0 auto}
+
+/* ── QR code 全螢幕 ── */
+#tqrfull{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:#fff;color:#111;cursor:pointer;padding:1.5vh 2vw 1vh;font-family:var(--font)}
 #tqrfull[hidden]{display:none}
 #tqrfull .qrimg{width:min(96vw,calc(100vh - 64px));aspect-ratio:1}
 #tqrfull .qrimg svg{display:block;width:100%;height:100%}
 #tqrfull .qrft{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
 #tqrfull .qrh{grid-column:2;font-size:clamp(12px,1.8vh,18px);color:#777;white-space:nowrap}
 #tqrfull .qrc{grid-column:3;justify-self:end;text-align:right;font-size:clamp(11px,1.5vh,14px);color:#888;line-height:1.5;white-space:nowrap}
-@media (max-width:520px){#tqrfull .qrft{grid-template-columns:1fr;justify-items:center;gap:2px}#tqrfull .qrh,#tqrfull .qrc{grid-column:1}#tqrfull .qrc{justify-self:end}}
+@media (max-width:520px){#tqrfull .qrft{grid-template-columns:1fr;justify-items:center;gap:2px}#tqrfull .qrh,#tqrfull .qrc{grid-column:1}}
 </style>
 </head>
-<body>
-<div id="wrap">
-<iframe id="pg" title="廚子 Part 2" allow="autoplay; fullscreen; microphone; clipboard-read; clipboard-write" allowfullscreen></iframe>
-<div id="rail">
-<button type="button" id="tqrh" title="宗龍的台語課網站" aria-label="宗龍的台語課網站" onclick="window.open('https://sites.google.com/ms.mingdao.edu.tw/tsiam','_blank','noopener')"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></button><button type="button" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button>
-<button type="button" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button>
-</div>
-</div>
+<body class="is-cover">
+  <header class="top">
+    <span class="qno" id="qno">入口</span>
+    <span class="title">廚子<b>𠢕煮食</b>（II）</span>
+    <span class="count" id="count">0<small>/0</small></span>
+    <span class="tools">
+      <button type="button" class="ibtn" id="homeBtn" title="回入口頁" aria-label="回入口頁"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M9 4 4 9l5 5M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></svg></button>
+      <button type="button" class="ibtn" id="listBtn" title="題目一覽" aria-label="題目一覽"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h3v3H3zm5 0h13v3H8zM3 10.5h3v3H3zm5 0h13v3H8zM3 17h3v3H3zm5 0h13v3H8z"/></svg></button>
+      <a class="ibtn" id="siteBtn" href="https://sites.google.com/ms.mingdao.edu.tw/tsiam" target="_blank" rel="noopener" title="宗龍的台語課網站" aria-label="宗龍的台語課網站"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg></a>
+      <button type="button" class="ibtn" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button>
+      <button type="button" class="ibtn" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button>
+    </span>
+  </header>
+  <div class="bar"><i id="bar"></i></div>
+
+  <main class="stage" id="stage"></main>
+
+  <nav class="nav">
+    <button class="nav-btn ghost" id="prevBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.4 4.6 17 6.2 11.2 12l5.8 5.8-1.6 1.6L8 12z"/></svg>上一頁</button>
+    <button class="nav-btn" id="nextBtn" type="button">下一頁<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 4.6 7 6.2 12.8 12 7 17.8l1.6 1.6L16 12z"/></svg></button>
+    <span class="copy">© 2026 詹宗龍（臺中明道中學）</span>
+  </nav>
+
+  <div id="list" hidden role="dialog" aria-label="題目一覽">
+    <div class="l-head"><h2>題目<b>一覽</b></h2><button type="button" class="nav-btn ghost" id="listClose">關閉</button></div>
+    <div class="l-grid" id="listGrid"></div>
+  </div>
+
+  <div id="pop" hidden role="dialog" aria-modal="true" title="點一下關閉"><div class="ph"></div><div class="pr"></div><div class="pd"></div><div class="px">點一下畫面關閉</div></div>
+
+<audio id="snd-right" preload="auto" src="data:audio/mpeg;base64,SUQzBAAAAAAAflRYWFgAAAASAAAAbWFqb3JfYnJhbmQAaXNvbQBUWFhYAAAAEwAAAG1pbm9yX3ZlcnNpb24ANTEyAFRYWFgAAAAkAAAAY29tcGF0aWJsZV9icmFuZHMAaXNvbWlzbzJhdmMxbXA0MQBUU1NFAAAADQAAAExhdmY1Mi41NC4wAP/7kGQAD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk4LjJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVWECQFgXyDi5mXO8iYgPHlWM51WpBc0uSgNQPxIiFiZq4QssaIHoEwWSVi5tJzoWpDQQiCc51vlez4ePKZ2wIe5F8HoMhfIOS9uE3LG3FsOhklf7vZ481DV7PHhv1e/snDkUEFDFRKr1ez2gKxXx4CsVk0Nn2/3AeRIavZ7K9ns8ZP/7kmS+j/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABHlPd5TL9/vFPTL9/tgQxQQUMVEqvV7/cBWKOdgQxQVT6jhIe5qQ5FBBOc64RpqtSGgoIKfOtzY3+8UpTWYmob+Ph48ywRIb9/uA80ITEFNRTMuOTguMlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUsJBMOBwCAQKAMBAAADmZ68mYiMGGLxQe6wabdeSG95sALiQc0gtogc0mBQYMgQc3K6AGoMANLhBUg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ta3zM1ma1rWtrTWtcOj6AJgJCMjORBBqDUSj6wuCoK4iBo8Igaf5Y9/4NA0DR2WBoGYNA0DQKu/BU9+VBU9+WBo6VBUFQWTEFUxBTUUzLjk4LjJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmTggAaaV1bua0AEAAANIMAAAA1IhPhdhgAAAAA0g4AABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy45OC4yVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5Jk/4/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTguMlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjk4LjJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmS/D/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5JkAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OC4yVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuOTguMlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZL8P8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmQAD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk4LjJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy45OC4yVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5Jkvw/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTguMlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjk4LjJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmS/D/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5JkAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy45OC4yVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuOTguMlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZL8P8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmQAD/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABExBTUUzLjk4LjJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy45OC4yVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5Jkvw/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTMuOTguMlVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjk4LjJVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmS/D/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU="></audio>
+<audio id="snd-wrong" preload="auto" src="data:audio/mpeg;base64,SUQzAwAAAAAfdlRJVDIAAAAMAAAAZXNvdW5kcy5vcmdUUEUxAAAADAAAAGVzb3VuZHMub3JnVEFMQgAAAAwAAABlc291bmRzLm9yZ1RZRVIAAAAFAAAAMjAxNFRDT04AAAAFAAAAUm9ja0NPTU0AAAAPAAAAZW5nAGV4Y2VsbGVudCFUUkNLAAAABgAAADA0LzE2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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"></audio>
+
+<script>
+/* ===== 原網頁資料（由 tools/build.py 自原檔原樣抽出注入） ===== */
+const DATA = {"cover": {"main": "廚子<b>𠢕煮食</b>", "part": "II", "roma": "tôo-tsí gâu tsú-tsia̍h(II)", "chips": [{"c": "炊", "r": "tshue"}, {"c": "浸", "r": "tsìm"}, {"c": "舂", "r": "tsing"}, {"c": "煨", "r": "ue"}, {"c": "剁", "r": "tok"}, {"c": "燉", "r": "tūn"}], "desc": "認捌 <em>20 個</em>煮食動詞：看圖講出<em>動詞＋名詞</em>，閣共句子內底的空格補予好。", "meta": "共 2 輪・80 題・點「？」看答案・遊戲中可用鍵盤 ← → 換頁"}, "slides": [{"kind": "ri", "id": "s2", "round": "Round 3", "sub": "換恁來回答", "rules": ["1.抽籤決定組別的順序。", "2.每一組有10秒的時間唸出正確的讀音，唸毋著抑是超過時間就換後一組。"], "groups": ["2", "7", "5", "1", "3", "6"], "lot": {"href": "https://cyril-mingdao.github.io/cycle/", "ico": "🎰", "text": "抽籤去"}}, {"kind": "rf", "id": "s3", "cells": [{"h": "炊", "r": "tshue/tshe", "d": "隔水加熱的方法把食物蒸熟", "t": "d"}, {"h": "浸", "r": "tsìm", "d": "把東西放在水中泡著", "t": "l"}, {"h": "舂", "r": "tsing", "d": "搗；擊打", "t": "d"}, {"h": "煨", "r": "ue", "d": "燉煮、熬煮。以小火慢慢熬煮食物。", "t": "l"}, {"h": "剁", "r": "tok", "d": "用刀斬、切", "t": "d"}, {"h": "炸", "r": "tsuànn", "d": "油炸。用高溫、慢火將肥肉或固態油脂熔為液體脂肪", "t": "l"}, {"h": "紅燒", "r": "âng-sio", "d": "先將食材用油炒或炸過，再加入醬油等調味料，和少許的水，燜熟，至食物呈紅黑色即可", "t": "d"}, {"h": "芡芳", "r": "khiàn-phang", "d": "烹飪時把蔥蒜等香料爆香引出香味", "t": "l"}, {"h": "收泔", "r": "siu-ám", "d": "利用開大火或靜置的方式，將稀飯的水分減少", "t": "d"}, {"h": "搜拌", "r": "tshiau puān", "d": "攪拌", "t": "l"}], "label": "動詞表", "name": "動詞表"}, {"kind": "is", "id": "s4", "lines": ["除了選出答案（A～J）以外", "愛閣講出名稱，才算著！", "動詞 + 名詞"]}, {"kind": "qs", "id": "s5", "img": "d27c3242e53b", "qn": "第1題", "al": "C", "an": "舂麻糍", "ar": "tsing muâ-tsî", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第1題"}, {"kind": "qs", "id": "s6", "img": "092dbe4ec822", "qn": "第2題", "al": "F", "an": "炸豬油", "ar": "tsuànn ti-iû", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第2題"}, {"kind": "qs", "id": "s7", "img": "64e4341f95ec", "qn": "第3題", "al": "B", "an": "浸香菇", "ar": "tsìm hiunn-koo", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第3題"}, {"kind": "qs", "id": "s8", "img": "f2c629c6106e", "qn": "第4題", "al": "D", "an": "煨糜", "ar": "ue muâi/bê/muê", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第4題"}, {"kind": "qs", "id": "s9", "img": "03d0d6e68e9e", "qn": "第5題", "al": "A", "an": "炊包仔", "ar": "tshue pau-á", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第5題"}, {"kind": "qs", "id": "s10", "img": "114013192ab3", "qn": "第6題", "al": "G", "an": "紅燒三層肉", "ar": "âng-sio sam-tsàn-bah", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第6題"}, {"kind": "qs", "id": "s11", "img": "070c795c403a", "qn": "第7題", "al": "D", "an": "煨豬跤", "ar": "ue ti-kha", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第7題"}, {"kind": "qs", "id": "s12", "img": "c3ddefc68310", "qn": "第8題", "al": "E", "an": "剁雞肉", "ar": "tok ke-bah", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第8題"}, {"kind": "qs", "id": "s13", "img": "e6a26cd58237", "qn": "第9題", "al": "H", "an": "蔥仔薑母芡芳", "ar": "tshang-á kiunn-bó khiàn-phang", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第9題"}, {"kind": "qs", "id": "s14", "img": "2a11826a1994", "qn": "第10題", "al": "B", "an": "浸米", "ar": "tsìm-bí", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第10題"}, {"kind": "qs", "id": "s15", "img": "663684c1d085", "qn": "第11題", "al": "G", "an": "紅燒吳郭魚", "ar": "âng-sio gôo-kueh-hî", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第11題"}, {"kind": "qs", "id": "s16", "img": "98b370f8f5cd", "qn": "第12題", "al": "J", "an": "搜油飯", "ar": "tshiau iû-pn̄g", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第12題"}, {"kind": "qs", "id": "s17", "img": "4b5716f59d4f", "qn": "第13題", "al": "E", "an": "剁豬絞肉", "ar": "tok ti-ká-bah", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第13題"}, {"kind": "qs", "id": "s18", "img": "8dd3e5f637a3", "qn": "第14題", "al": "H", "an": "蒜茸芡芳", "ar": "suàn-jiông khiàn-phang", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第14題"}, {"kind": "qs", "id": "s19", "img": "edeafb590e7f", "qn": "第15題", "al": "J", "an": "麻仔醬搜(涼/拌)麵", "ar": "muâ-á-tsiùnn tshiau/puān mī", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第15題"}, {"kind": "qs", "id": "s20", "img": "7a90e659e921", "qn": "第16題", "al": "J", "an": "白醋麻仔醬搜(涼/拌)麵", "ar": "pe̍h-tshòo muâ-á-tsiùnn tshiau-mī", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第16題"}, {"kind": "qs", "id": "s21", "img": "53519b99fc0f", "qn": "第17題", "al": "I", "an": "糜收泔", "ar": "muâi/bê/muê-siu-ám", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第17題"}, {"kind": "qs", "id": "s22", "img": "d6609b89127d", "qn": "第18題", "al": "A", "an": "炊番薯", "ar": "tshue han-tsî", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第18題"}, {"kind": "qs", "id": "s23", "img": "ea71e4dd0431", "qn": "第19題", "al": "G", "an": "炸雞翼", "ar": "tsuànn ke-si̍t", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第19題"}, {"kind": "qs", "id": "s24", "img": "2c39ddd3bcbe", "qn": "第20題", "al": "H", "an": "蒜頭薟椒仔芡芳", "ar": "suàn-thâu hiam-tsio-á khiàn-phang", "multi": "", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "label": "第20題"}, {"kind": "fs", "id": "s25", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["A"], "round": "Round3", "no": "21", "fa": [{"c": "炊", "r": "tshue"}], "sent": "包仔拄____好的，猶燒唿唿", "zh": "華語翻譯：包子剛蒸好的，還熱呼呼的"}, {"kind": "fs", "id": "s26", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["E"], "round": "Round3", "no": "22", "fa": [{"c": "剁", "r": "tok"}], "sent": "雞去___ ___咧通好食", "zh": "華語翻譯：把雞拿去剁一剁就可以吃了"}, {"kind": "fs", "id": "s27", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["B"], "round": "Round3", "no": "23", "fa": [{"c": "浸", "r": "tsìm"}], "sent": "香菇欲煮進前愛先___水", "zh": "華語翻譯：香菇要煮之前要先泡水"}, {"kind": "fs", "id": "s28", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["C"], "round": "Round3", "no": "24", "fa": [{"c": "舂", "r": "tsing"}], "sent": "𪜶兩人為著𨑨迌物仔咧相____", "zh": "華語翻譯：他們倆為了玩具在打架"}, {"kind": "fs", "id": "s29", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["B"], "round": "Round3", "no": "25", "fa": [{"c": "浸", "r": "tsìm"}], "sent": "規工攏____佇房間內", "zh": "華語翻譯：一整天都待在房間裡頭"}, {"kind": "fs", "id": "s30", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["D"], "round": "Round3", "no": "26", "fa": [{"c": "煨", "r": "ue"}], "sent": "這坩豬跤____了有爛", "zh": "華語翻譯：這鍋豬腳煮得夠軟爛"}, {"kind": "fs", "id": "s31", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["A"], "round": "Round3", "no": "27", "fa": [{"c": "炊", "r": "tshue"}], "sent": "甜粿____無透", "zh": "華語翻譯：年糕沒蒸到熟透"}, {"kind": "fs", "id": "s32", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["G"], "round": "Round3", "no": "28", "fa": [{"c": "紅燒", "r": "âng-sio"}], "sent": "____肉愛先糋過才摻豆油佮淡薄仔水落去翕", "zh": "華語翻譯：紅燒肉要先炸過再加醬油及一點水下去悶"}, {"kind": "fs", "id": "s33", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["E"], "round": "Round3", "no": "29", "fa": [{"c": "剁", "r": "tok"}], "sent": "看伊攑菜刀____肉、切菜的款勢誠熟手", "zh": "華語翻譯：看他拿菜刀剁肉、切菜的架式十分上手"}, {"kind": "fs", "id": "s34", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["C"], "round": "Round3", "no": "30", "fa": [{"c": "舂", "r": "tsing"}], "sent": "伊駛車佇臺北佮人相____，這馬咧等警察去處理", "zh": "華語翻譯：他在臺北發生車禍，現在正等警方去處理"}, {"kind": "fs", "id": "s35", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["A"], "round": "Round3", "no": "31", "fa": [{"c": "炊", "r": "tshue"}], "sent": "我欲來去____便當", "zh": "華語翻譯：我要去蒸便當"}, {"kind": "fs", "id": "s36", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["H"], "round": "Round3", "no": "32", "fa": [{"c": "芡", "r": "khiàn"}], "sent": "這盤菜若____一寡蔥仔會較芳", "zh": "華語翻譯：這道菜爆一點蔥花比較香"}, {"kind": "fs", "id": "s37", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["F"], "round": "Round3", "no": "33", "fa": [{"c": "炸", "r": "tsuànn"}], "sent": "伊共這塊肥豬肉提去____豬油", "zh": "華語翻譯：他將這塊肥豬肉拿去炸豬油"}, {"kind": "fs", "id": "s38", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["J"], "round": "Round3", "no": "34", "fa": [{"c": "搜", "r": "tshiau"}], "sent": "煮油飯愛那熗那____", "zh": "華語翻譯：料理油飯的時候要邊蒸邊攪拌"}, {"kind": "fs", "id": "s39", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["F"], "round": "Round3", "no": "35", "fa": [{"c": "炸", "r": "tsuànn"}], "sent": "你莫閣____矣", "zh": "華語翻譯：你別再胡說八道了"}, {"kind": "fs", "id": "s40", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["J"], "round": "Round3", "no": "36", "fa": [{"c": "搜", "r": "tshiau"}], "sent": "你聽好先上網____揣相關的資料", "zh": "華語翻譯：你可以先上網搜尋相關的資料"}, {"kind": "fs", "id": "s41", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["I"], "round": "Round3", "no": "37", "fa": [{"c": "收泔", "r": "siu-ám"}], "sent": "煮鹹糜的時陣愛____", "zh": "華語翻譯：煮鹹粥時要讓水分少一點"}, {"kind": "fs", "id": "s42", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["B"], "round": "Round3", "no": "38", "fa": [{"c": "浸", "r": "Tsìm"}], "sent": "____溫泉起來，規身軀燒唿唿", "zh": "華語翻譯：泡溫泉起來，整個人熱呼呼的"}, {"kind": "fs", "id": "s43", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["B"], "round": "Round3", "no": "39", "fa": [{"c": "浸", "r": "tsìm"}], "sent": "石頭____久嘛會上青苔", "zh": "華語翻譯：石頭浸久了也會長青苔。比喻從事某一工作，時間久了也會有所成就。"}, {"kind": "fs", "id": "s44", "opts": [{"l": "A", "c": "炊", "r": "tshue"}, {"l": "B", "c": "浸", "r": "tsìm"}, {"l": "C", "c": "舂", "r": "tsing"}, {"l": "D", "c": "煨", "r": "ue"}, {"l": "E", "c": "剁", "r": "tok"}, {"l": "F", "c": "炸", "r": "tsuànn"}, {"l": "G", "c": "紅燒", "r": "âng-sio"}, {"l": "H", "c": "芡芳", "r": "khiàn-phang"}, {"l": "I", "c": "收泔", "r": "siu-ám"}, {"l": "J", "c": "搜", "r": "tshiau"}], "answers": ["J"], "round": "Round3", "no": "40", "fa": [{"c": "搜", "r": "tshiau"}], "sent": "警察懷疑伊有紮毒品，共伊____身軀", "zh": "華語翻譯：警察懷疑他攜帶毒品，遂進行搜身"}, {"kind": "ri", "id": "s45", "round": "Round 4", "sub": "換恁來回答", "rules": ["1.抽籤決定組別的順序。", "2.每一組有10秒的時間唸出正確的讀音，唸毋著抑是超過時間就換後一組。"], "groups": ["2", "7", "5", "1", "3", "6"], "lot": {"href": "https://cyril-mingdao.github.io/cycle/", "ico": "🎰", "text": "抽籤去"}}, {"kind": "rf", "id": "s46", "cells": [{"h": "燉", "r": "tūn", "d": "將食物加水，用文火慢煮使爛熟", "t": "d"}, {"h": "牽粉", "r": "khan-hún", "d": "牽羹 khan-kenn/kinn 勾芡", "t": "l"}, {"h": "剾皮", "r": "khau phuê/phê", "d": "用鉋刀刨去表皮", "t": "d"}, {"h": "包餡", "r": "pau-ānn", "d": "包有內容物", "t": "l"}, {"h": "曝乾", "r": "pha̍k-kuann", "d": "將食物晒乾長久保存", "t": "d"}, {"h": "煏", "r": "piak", "d": "裂開、斷裂、迸裂。物體因受熱、拉扯或數量過多等因素，膨脹超過限度而爆裂", "t": "l"}, {"h": "掜", "r": "tau", "d": "油炸食物之前，將食物沾粉或沾麵糊的動作；拉近；扣留", "t": "d"}, {"h": "礤簽", "r": "tshuah-tshiam", "d": "刨絲", "t": "l"}, {"h": "熗", "r": "tshìng", "d": "以少量的水半蒸半煮將食物蒸熟。", "t": "d"}, {"h": "乍", "r": "tsànn", "d": "炸、過油。食物以熱油稍微炸一下", "t": "l"}], "label": "動詞表", "name": "動詞表", "letters": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"]}, {"kind": "is", "id": "s47", "lines": ["除了選出答案（A～J）以外", "愛閣講出名稱，才算著！", "動詞 + 名詞"]}, {"kind": "qs", "id": "s48", "img": "092dbe4ec822", "qn": "第41題", "al": "F", "an": "煏豬油", "ar": "piak ti-iû", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第41題"}, {"kind": "qs", "id": "s49", "img": "82c2dd2ff12d", "qn": "第42題", "al": "B", "an": "湯牽粉/牽羹", "ar": "thng-khan-hún/kinn", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第42題"}, {"kind": "qs", "id": "s50", "img": "f12eaa41dab6", "qn": "第43題", "al": "D", "an": "包水餃餡", "ar": "pau-tsuí-kiáu-ānn", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第43題"}, {"kind": "qs", "id": "s51", "img": "8a4e947265a4", "qn": "第44題", "al": "H", "an": "礤番薯簽", "ar": "tshuah-han-tsî-tshiam", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第44題"}, {"kind": "qs", "id": "s52", "img": "9ff0dba69fb1", "qn": "第45題", "al": "A", "an": "燉排骨湯", "ar": "tūn-pâi-kut-thng", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第45題"}, {"kind": "qs", "id": "s53", "img": "c50ed53a9704", "qn": "第46題", "al": "E", "an": "曝鰇魚乾", "ar": "pha̍k-jiû-hî-kuann", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第46題"}, {"kind": "qs", "id": "s54", "img": "e1261c7f3383", "qn": "第47題", "al": "C", "an": "剾菜瓜", "ar": "khau-tshài-kue", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第47題"}, {"kind": "qs", "id": "s55", "img": "9bdc83590cc1", "qn": "第48題", "al": "G", "an": "俗麭掜卵仁", "ar": "siok-pháng tau nn̄g-jîn", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第48題"}, {"kind": "qs", "id": "s56", "img": "155cc618ce4f", "qn": "第49題", "al": "A", "an": "燉塗虱湯", "ar": "tūn thôo-sat-thng", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第49題"}, {"kind": "qs", "id": "s57", "img": "f6e276b815f8", "qn": "第50題", "al": "H", "an": "礤芋簽", "ar": "tshuah ōo-tshiam", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第50題"}, {"kind": "qs", "id": "s58", "img": "4e69d7054a9e", "qn": "第51題", "al": "J", "an": "乍番薯條", "ar": "tsànn han-tsî-tiâu", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第51題"}, {"kind": "qs", "id": "s59", "img": "1c292328da28", "qn": "第52題", "al": "C", "an": "剾金瓜", "ar": "khau kim-kue", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第52題"}, {"kind": "qs", "id": "s60", "img": "5ae2f1235b9e", "qn": "第53題", "al": "G", "an": "蝦仔掜粉", "ar": "hê-á tau hún", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第53題"}, {"kind": "qs", "id": "s61", "img": "3169632c7bd8", "qn": "第54題", "al": "C", "an": "剾番薯", "ar": "khau han-tsî", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第54題"}, {"kind": "qs", "id": "s62", "img": "f60eb5bcfb72", "qn": "第55題", "al": "E", "an": "曝高麗菜乾", "ar": "pha̍k ko-lē-tshài-kuann", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第55題"}, {"kind": "qs", "id": "s63", "img": "817b3c94fa74", "qn": "第56題", "al": "J", "an": "乍芋仔簽", "ar": "tsànn ōo-á-tshiam", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第56題"}, {"kind": "qs", "id": "s64", "img": "f7de6d89bfee", "qn": "第57題", "al": "G", "an": "甜粿掜麵糊", "ar": "tinn-kué tau mī-kôo", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第57題"}, {"kind": "qs", "id": "s65", "img": "dab605f0df88", "qn": "第58題", "al": "I", "an": "熗油飯", "ar": "tshìng iû-pn̄g", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第58題"}, {"kind": "qs", "id": "s66", "img": "ef4595f791e2", "qn": "第59題", "al": "H", "an": "礤瓜仔哖簽", "ar": "tshuah kue-á-tshiam", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第59題"}, {"kind": "qs", "id": "s67", "img": "ab6d427873ea", "qn": "第60題", "al": "G", "an": "豬肉條掜粉", "ar": "ti-bah-tiâu tau hún", "multi": "", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "label": "第60題"}, {"kind": "fs", "id": "s68", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["I"], "round": "Round4", "no": "61", "fa": [{"c": "熗", "r": "tshìng"}], "sent": "煮油飯愛那____那搜", "zh": "華語翻譯：料理油飯的時候要邊蒸邊攪拌"}, {"kind": "fs", "id": "s69", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["B"], "round": "Round4", "no": "62", "fa": [{"c": "牽粉", "r": "khan-hún"}], "sent": "煮麵線糊的時陣愛____", "zh": "華語翻譯：煮麵線糊的時候要勾芡"}, {"kind": "fs", "id": "s70", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["A"], "round": "Round4", "no": "63", "fa": [{"c": "燉", "r": "tūn"}], "sent": "你去中藥房拆一帖十全轉來____補", "zh": "華語翻譯：你去中藥房抓一帖十全回來燉補"}, {"kind": "fs", "id": "s71", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["C"], "round": "Round4", "no": "64", "fa": [{"c": "剾", "r": "khau"}], "sent": "伊講遐的話是咧共你____洗", "zh": "華語翻譯：他講那些話是在挖苦你"}, {"kind": "fs", "id": "s72", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["D"], "round": "Round4", "no": "65", "fa": [{"c": "包餡", "r": "pau-ānn"}], "sent": "有_____的是包仔", "zh": "華語翻譯：有包內餡的是包子"}, {"kind": "fs", "id": "s73", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["F"], "round": "Round4", "no": "66", "fa": [{"c": "煏", "r": "piak"}], "sent": "肉先落去____較芳", "zh": "華語翻譯：肉先炸出油比較香"}, {"kind": "fs", "id": "s74", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["A"], "round": "Round4", "no": "67", "fa": [{"c": "燉", "r": "tūn"}], "sent": "肉愛____較久咧才會爛", "zh": "華語翻譯：肉藥燉久一點才會軟爛"}, {"kind": "fs", "id": "s75", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["G"], "round": "Round4", "no": "68", "fa": [{"c": "掜", "r": "tau"}], "sent": "這鼎蝦仔欲糋進前愛生____粉", "zh": "華語翻譯：這鍋蝦子要炸之前要先裹粉"}, {"kind": "fs", "id": "s76", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["C"], "round": "Round4", "no": "69", "fa": [{"c": "剾皮", "r": "khau-phuê"}], "sent": "菜瓜欲煮進前愛先____", "zh": "華語翻譯：絲瓜在煮之前要先削皮"}, {"kind": "fs", "id": "s77", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["E"], "round": "Round4", "no": "70", "fa": [{"c": "曝乾", "r": "pha̍k-kuann"}], "sent": "生食都無夠，哪有通____", "zh": "華語翻譯：現吃都不夠了，哪還能拿來晒成乾料"}, {"kind": "fs", "id": "s78", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["B"], "round": "Round4", "no": "71", "fa": [{"c": "牽粉", "r": "khan-hún"}], "sent": "彼鼎薟酸湯____莫牽傷膏", "zh": "華語翻譯：那鍋酸辣湯勾芡不要勾太濃"}, {"kind": "fs", "id": "s79", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["F"], "round": "Round4", "no": "72", "fa": [{"c": "煏", "r": "piak"}], "sent": "害矣啦！代誌____空矣啦", "zh": "華語翻譯：糟了啦！事情出紕漏了啦"}, {"kind": "fs", "id": "s80", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["C"], "round": "Round4", "no": "73", "fa": [{"c": "剾", "r": "khau"}], "sent": "伊真𠢕共人____", "zh": "華語翻譯：他很會譏諷人家"}, {"kind": "fs", "id": "s81", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["J"], "round": "Round4", "no": "74", "fa": [{"c": "乍", "r": "tsànn"}], "sent": "糋好的芋仔糋欲食進前愛閣____一下", "zh": "華語翻譯：炸好的芋頭要吃之前得先過油再稍微炸一下"}, {"kind": "fs", "id": "s82", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["D"], "round": "Round4", "no": "75", "fa": [{"c": "餡", "r": "ānn"}], "sent": "識皮包戇____", "zh": "華語翻譯：聰明的皮包愚笨的餡。指人外表精明實際上愚笨。"}, {"kind": "fs", "id": "s83", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["E"], "round": "Round4", "no": "76", "fa": [{"c": "曝", "r": "pha̍k"}], "sent": "做麵的煩惱一直落雨，麵會____袂焦", "zh": "華語翻譯：製麵條的擔心一直下雨，麵條曬不乾"}, {"kind": "fs", "id": "s84", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["C"], "round": "Round4", "no": "77", "fa": [{"c": "剾", "r": "khau"}], "sent": "感冒猶未好，毋通出去____風", "zh": "華語翻譯：感冒還沒好，不要出去吹風"}, {"kind": "fs", "id": "s85", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["B"], "round": "Round4", "no": "78", "fa": [{"c": "牽粉", "r": "khan-hún"}], "sent": "番麥濃湯愛____較著味", "zh": "華語翻譯：玉米濃湯要勾芡才對味"}, {"kind": "fs", "id": "s86", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["G"], "round": "Round4", "no": "79", "fa": [{"c": "掜", "r": "tau"}], "sent": "伊予警察____留佇警察局", "zh": "華語翻譯：他被警察扣在警察局"}, {"kind": "fs", "id": "s87", "opts": [{"l": "A", "c": "燉", "r": "tūn"}, {"l": "B", "c": "牽粉", "r": "khan-hún"}, {"l": "C", "c": "剾皮", "r": "khau phuê"}, {"l": "D", "c": "包餡", "r": "pau-ānn"}, {"l": "E", "c": "曝乾", "r": "pha̍k-kuann"}, {"l": "F", "c": "煏", "r": "piak"}, {"l": "G", "c": "掜", "r": "tau"}, {"l": "H", "c": "礤簽", "r": "tshuah-tshiam"}, {"l": "I", "c": "熗", "r": "tshìng"}, {"l": "J", "c": "乍", "r": "tsànn"}], "answers": ["H"], "round": "Round4", "no": "80", "fa": [{"c": "礤簽", "r": "tshuah-tshiam"}], "sent": "番薯_____煮糜真好食", "zh": "華語翻譯：番薯刨絲煮粥真好吃"}, {"kind": "rf", "id": "s88", "cells": [{"h": "炊", "r": "tshue/tshe", "d": "隔水加熱的方法把食物蒸熟", "t": "d"}, {"h": "浸", "r": "tsìm", "d": "把東西放在水中泡著", "t": "l"}, {"h": "舂", "r": "tsing", "d": "搗；擊打", "t": "d"}, {"h": "煨", "r": "ue", "d": "燉煮、熬煮。以小火慢慢熬煮食物。", "t": "l"}, {"h": "剁", "r": "tok", "d": "用刀斬、切", "t": "d"}, {"h": "炸", "r": "tsuànn", "d": "油炸。用高溫、慢火將肥肉或固態油脂熔為液體脂肪", "t": "l"}, {"h": "紅燒", "r": "âng-sio", "d": "先將食材用油炒或炸過，再加入醬油等調味料，和少許的水，燜熟，至食物呈紅黑色即可", "t": "d"}, {"h": "芡芳", "r": "khiàn-phang", "d": "烹飪時把蔥蒜等香料爆香引出香味", "t": "l"}, {"h": "收泔", "r": "siu-ám", "d": "利用開大火或靜置的方式，將稀飯的水分減少", "t": "d"}, {"h": "搜拌", "r": "tshiau puān", "d": "攪拌", "t": "l"}], "sec": "總複習", "label": "總複習", "name": "動詞總表 1/2"}, {"kind": "rf", "id": "s89", "cells": [{"h": "燉", "r": "tūn", "d": "將食物加水，用文火慢煮使爛熟", "t": "d"}, {"h": "牽粉", "r": "khan-hún", "d": "牽羹 khan-kenn/kinn 勾芡", "t": "l"}, {"h": "剾皮", "r": "khau phuê/phê", "d": "用鉋刀刨去表皮", "t": "d"}, {"h": "包餡", "r": "pau-ānn", "d": "包有內容物", "t": "l"}, {"h": "曝乾", "r": "pha̍k-kuann", "d": "將食物晒乾長久保存", "t": "d"}, {"h": "煏", "r": "piak", "d": "裂開、斷裂、迸裂。物體因受熱、拉扯或數量過多等因素，膨脹超過限度而爆裂", "t": "l"}, {"h": "掜", "r": "tau", "d": "油炸食物之前，將食物沾粉或沾麵糊的動作；拉近；扣留", "t": "d"}, {"h": "礤簽", "r": "tshuah-tshiam", "d": "刨絲", "t": "l"}, {"h": "熗", "r": "tshìng", "d": "以少量的水半蒸半煮將食物蒸熟。", "t": "d"}, {"h": "乍", "r": "tsànn", "d": "炸、過油。食物以熱油稍微炸一下", "t": "l"}], "sec": "總複習", "label": "總複習", "name": "動詞總表 2/2"}]};
+const IMGS = {"d27c3242e53b": "img/d27c3242e53b.jpg", "092dbe4ec822": "img/092dbe4ec822.jpg", "64e4341f95ec": "img/64e4341f95ec.jpg", "f2c629c6106e": "img/f2c629c6106e.jpg", "03d0d6e68e9e": "img/03d0d6e68e9e.jpg", "114013192ab3": "img/114013192ab3.jpg", "070c795c403a": "img/070c795c403a.jpg", "c3ddefc68310": "img/c3ddefc68310.jpg", "e6a26cd58237": "img/e6a26cd58237.jpg", "2a11826a1994": "img/2a11826a1994.jpg", "663684c1d085": "img/663684c1d085.jpg", "98b370f8f5cd": "img/98b370f8f5cd.jpg", "4b5716f59d4f": "img/4b5716f59d4f.jpg", "8dd3e5f637a3": "img/8dd3e5f637a3.jpg", "edeafb590e7f": "img/edeafb590e7f.jpg", "7a90e659e921": "img/7a90e659e921.jpg", "53519b99fc0f": "img/53519b99fc0f.jpg", "d6609b89127d": "img/d6609b89127d.jpg", "ea71e4dd0431": "img/ea71e4dd0431.jpg", "2c39ddd3bcbe": "img/2c39ddd3bcbe.jpg", "82c2dd2ff12d": "img/82c2dd2ff12d.jpg", "f12eaa41dab6": "img/f12eaa41dab6.jpg", "8a4e947265a4": "img/8a4e947265a4.jpg", "9ff0dba69fb1": "img/9ff0dba69fb1.jpg", "c50ed53a9704": "img/c50ed53a9704.jpg", "e1261c7f3383": "img/e1261c7f3383.jpg", "9bdc83590cc1": "img/9bdc83590cc1.jpg", "155cc618ce4f": "img/155cc618ce4f.jpg", "f6e276b815f8": "img/f6e276b815f8.jpg", "4e69d7054a9e": "img/4e69d7054a9e.jpg", "1c292328da28": "img/1c292328da28.jpg", "5ae2f1235b9e": "img/5ae2f1235b9e.jpg", "3169632c7bd8": "img/3169632c7bd8.jpg", "f60eb5bcfb72": "img/f60eb5bcfb72.jpg", "817b3c94fa74": "img/817b3c94fa74.jpg", "f7de6d89bfee": "img/f7de6d89bfee.jpg", "dab605f0df88": "img/dab605f0df88.jpg", "ef4595f791e2": "img/ef4595f791e2.png", "ab6d427873ea": "img/ab6d427873ea.jpg"};
+
+/* ===== 小工具 ===== */
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function tag(t) { return el('span', 'tag', t); }
+function fitBox(html, cls, fcls) { const b = el('div', 'box' + (cls ? ' ' + cls : '')); b.appendChild(el('span', 'fit' + (fcls ? ' ' + fcls : ''), html)); return b; }
+function play(id) { const a = document.getElementById(id); if (!a) return; a.pause(); a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+let AC = null;   // 共用一個 AudioContext（舊版每次新建，點多了會越來越卡）
+function beep(freq, vol, dur) {   // 翻牌提示音（與舊版相同）
+    try { const x = AC || (AC = new (window.AudioContext || window.webkitAudioContext)()); if (x.state === 'suspended') x.resume(); const o = x.createOscillator(), g = x.createGain(); o.connect(g); g.connect(x.destination); o.frequency.value = freq; g.gain.value = vol; o.start(); g.gain.exponentialRampToValueAtTime(.001, x.currentTime + dur); o.stop(x.currentTime + dur); } catch (e) {}
+}
+const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>';
+const ICON_CHEF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 18h10v3H7zm11.5-12.2A4.5 4.5 0 0 0 12 3.3a4.5 4.5 0 0 0-6.5 2.5A3.8 3.8 0 0 0 7 13.2V16.5h10v-3.3a3.8 3.8 0 0 0 1.5-7.4z"/></svg>';
+
+/* ===== 封面 ===== */
+function coverArt() {
+    const chips = DATA.cover.chips;
+    const pos = [[100, 78], [460, 78], [62, 236], [498, 236], [108, 392], [452, 392]];
+    const cx = 280, cy = 250;
+    let lines = '', cs = '';
+    chips.forEach((c, i) => {
+        const [x, y] = pos[i % pos.length];
+        const w = Math.max(96, 40 * [...c.c].length + 44);
+        lines += `<line class="flow" x1="${x}" y1="${y}" x2="${cx + (x - cx) * .2}" y2="${cy + (y - cy) * .2}" stroke="#FFD400" stroke-width="3" stroke-linecap="round" opacity=".7"/>`;
+        cs += `<g class="bob" style="animation-delay:${(i * .45).toFixed(2)}s"><rect x="${x - w / 2}" y="${y - 40}" width="${w}" height="80" rx="16" fill="#FFD400"/>
+          <text x="${x}" y="${y + 6}" text-anchor="middle" font-size="40" font-weight="900" fill="#111">${esc(c.c)}</text>
+          <text x="${x}" y="${y + 30}" text-anchor="middle" font-size="17" font-weight="700" fill="#111">${esc(c.r)}</text></g>`;
+    });
+    return `<svg viewBox="0 0 560 440" role="img" aria-label="煮食動詞圍著鼎">
+      ${lines}
+      <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8">
+        <path class="steam" d="M240 150c-12-14 12-24 0-40"/><path class="steam" d="M280 146c-12-14 12-24 0-40"/><path class="steam" d="M320 150c-12-14 12-24 0-40"/></g>
+      <path d="M186 192c18-40 170-40 188 0z" fill="#2A2A2A" stroke="#FFD400" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="266" y="152" width="28" height="16" rx="7" fill="#FFD400"/>
+      <rect x="150" y="206" width="36" height="16" rx="8" fill="#FFD400"/><rect x="374" y="206" width="36" height="16" rx="8" fill="#FFD400"/>
+      <path d="M176 196h208v86a30 30 0 0 1-30 30H206a30 30 0 0 1-30-30z" fill="#2A2A2A" stroke="#FFD400" stroke-width="5" stroke-linejoin="round"/>
+      <text x="280" y="278" text-anchor="middle" font-size="64" font-weight="900" fill="#fff">煮</text>
+      <g fill="#FFD400"><path class="pulse" d="M236 364c-16-14-8-30 0-40 2 12 14 14 14 26 0 8-6 14-14 14z"/><path class="pulse" style="animation-delay:.3s" d="M280 368c-20-16-10-38 0-50 3 15 17 18 17 32 0 10-8 18-17 18z"/><path class="pulse" style="animation-delay:.6s" d="M324 364c-16-14-8-30 0-40 2 12 14 14 14 26 0 8-6 14-14 14z"/></g>
+      <rect x="200" y="372" width="160" height="10" rx="5" fill="#555"/>
+      ${cs}
+    </svg>`;
+}
+function coverHTML() {
+    const c = DATA.cover;
+    return `<div class="c-text">
+      <span class="c-kicker">台語主題教學</span>
+      <h1 class="c-title"><span>${c.main}</span><span class="c-part">${esc(c.part)}</span></h1>
+      <div class="c-roma">${esc(c.roma)}</div>
+      <p class="c-desc">${c.desc}</p>
+      <div class="c-actions"><button type="button" class="c-btn" id="startBtn">開始遊戲 ${ICON_PLAY}</button></div>
+      <div class="c-meta">${c.meta}</div>
+    </div>
+    <div class="c-art">${coverArt()}</div>`;
+}
+
+/* ===== 回合說明 ===== */
+function roundSlide(s) {
+    const d = el('div', 'slide ri');
+    const m = s.round.match(/^(\D*?)\s*(\d+)$/) || [null, s.round, ''];
+    const rules = s.rules.map(r => { const k = r.match(/^(\d+)[.．、]\s*(.*)$/); return k ? `<div class="rule"><i>${k[1]}</i><span>${esc(k[2])}</span></div>` : `<div class="rule"><i>・</i><span>${esc(r)}</span></div>`; }).join('');
+    const gs = s.groups.map(g => `<span class="g">${esc(g)}</span>`).join('<span class="ar">›</span>');
+    d.innerHTML = `<div class="rl"><div class="rnd"><span class="w">${esc(m[1])}</span><span class="n">${esc(m[2])}</span></div>
+        <div class="rs">${esc(s.sub)}</div>
+        <a class="c-btn" href="${esc(s.lot.href)}" target="_blank" rel="noopener">${s.lot.ico ? `<span aria-hidden="true">${s.lot.ico}</span>` : ''}${esc(s.lot.text)}</a></div>
+      <div class="rr"><div class="rule-h"></div>${rules}<div class="gorder"><span class="gl">組別順序</span><div class="gs">${gs}</div></div></div>`;
+    return d;
+}
+
+/* ===== 動詞表 ===== */
+function refSlide(s) {
+    const d = el('div', 'slide rf');
+    s.cells.forEach((c, i) => {
+        const b = el('button', 'vc ' + (c.t === 'l' ? 'l' : 'd'));
+        b.type = 'button';
+        b.setAttribute('aria-label', `${c.h}：點一下放大`);
+        if (s.letters) b.appendChild(el('span', 'lt', s.letters[i]));
+        b.appendChild(fitBox(esc(c.h), 'h'));
+        b.appendChild(fitBox(esc(c.r), 'r'));
+        b.appendChild(fitBox(esc(c.d), 'dd', 'wrap'));
+        b.addEventListener('click', () => showPop(c));
+        d.appendChild(b);
+    });
+    return d;
+}
+const pop = document.getElementById('pop');
+function showPop(c) {
+    pop.className = c.t === 'l' ? 'l' : 'd';
+    pop.querySelector('.ph').textContent = c.h;
+    pop.querySelector('.pr').textContent = c.r;
+    pop.querySelector('.pd').textContent = c.d;
+    pop.hidden = false;
+}
+function hidePop() { pop.hidden = true; }
+pop.addEventListener('click', hidePop);
+
+/* ===== 作答說明 ===== */
+function instSlide(s) {
+    const d = el('div', 'slide is');
+    const parts = s.lines[2].split(/\s*[＋+]\s*/).filter(Boolean);
+    const fx = parts.length > 1 ? parts.map(p => `<span>${esc(p)}</span>`).join('<b>＋</b>') : esc(s.lines[2]);
+    d.innerHTML = `<div class="panel"><div class="l1">${esc(s.lines[0])}</div><div class="l2">${esc(s.lines[1])}</div><div class="fx">${fx}</div></div>`;
+    return d;
+}
+
+/* ===== 選項 A～J（點選對答案：對＝綠、錯＝紅，與舊版相同） ===== */
+function optGrid(opts, answers, interactive) {
+    const g = el('div', 'og uni');
+    opts.forEach(o => {
+        const b = el(interactive ? 'button' : 'div', 'opt' + (interactive ? '' : ' static'));
+        if (interactive) b.type = 'button';
+        b.appendChild(el('span', 'ol', esc(o.l)));
+        const t = el('span', 'ot');
+        t.appendChild(fitBox(esc(o.c), 'c'));
+        t.appendChild(fitBox(esc(o.r), 'r sub'));
+        b.appendChild(t);
+        if (interactive) b.addEventListener('click', () => {
+            if (!answers.length) return;   // 沒有答案資料的題目（舊版的「?」題）不判斷
+            if (answers.indexOf(o.l) >= 0) { b.classList.add('correct'); b.classList.remove('wrong'); play('snd-right'); }
+            else { b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); b.classList.remove('correct'); play('snd-wrong'); }
+        });
+        g.appendChild(b);
+    });
+    return g;
+}
+
+/* ===== 看圖題 ===== */
+function quizSlide(s) {
+    const d = el('div', 'slide qs');
+    const pic = el('div', 'card pic');
+    pic.appendChild(tag(esc(s.label)));
+    const im = el('img'); im.alt = s.label + ' 圖片'; im.dataset.src = IMGS[s.img]; im.decoding = 'async';
+    pic.appendChild(im);
+    d.appendChild(pic);
+    const ans = el('div', 'ans');
+    const val = el('div', 'val');
+    val.appendChild(tag('答案'));
+    val.appendChild(fitBox(esc(s.al), 'let'));
+    val.appendChild(fitBox(esc(s.an)));
+    val.appendChild(fitBox(esc(s.ar), 'sub'));
+    ans.appendChild(val);
+    const flip = el('button', 'flip'); flip.type = 'button';
+    flip.setAttribute('aria-label', '答案：點一下看答案');
+    flip.innerHTML = '<span class="big">？</span><span class="hint">點一下看答案</span>';
+    flip.addEventListener('click', () => { if (ans.classList.contains('revealed')) return; flip.classList.add('hidden'); ans.classList.add('revealed'); beep(880, .08, .12); });
+    ans.appendChild(flip);
+    if (s.multi) ans.appendChild(el('span', 'multi', esc(s.multi)));
+    d.appendChild(ans);
+    d.appendChild(optGrid(s.opts, s.al.split(/[,、\s\/·]+/).map(x => x.trim()).filter(Boolean), true));
+    return d;
+}
+
+/* ===== 句子填空 ===== */
+function fillSlide(s) {
+    const d = el('div', 'slide fs');
+    d.appendChild(optGrid(s.opts, s.answers, true));
+    const c = el('div', 'card sc');
+    c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', '句子：點一下看答案');
+    c.appendChild(tag(`第${esc(s.no)}題`));
+    c.appendChild(el('span', 'rd', ICON_CHEF + esc(s.round.replace(/^Round\s*/i, 'Round '))));
+    const sent = esc(s.sent).replace(/[_＿]{2,}/g, '<span class="blank"></span>');
+    c.appendChild(fitBox(sent, 'sq', 'wrap'));
+    const zh = s.zh.replace(/^華語翻譯[:：]\s*/, '');
+    c.appendChild(fitBox(`<b>華語</b>${esc(zh)}`, 'zh'));
+    const row = el('div', 'arow');
+    s.fa.forEach(a => row.appendChild(el('span', 'chipA', `<span class="q">？</span><span class="a"><span class="c">${esc(a.c)}</span><span class="r">${esc(a.r)}</span></span>`)));
+    row.appendChild(el('span', 'hint', '點一下看答案'));
+    c.appendChild(row);
+    const reveal = () => {
+        if (c.classList.contains('shown')) return;
+        c.classList.add('shown');
+        row.querySelectorAll('.chipA').forEach((b, i) => setTimeout(() => b.classList.add('v'), i * 280));
+        beep(660, .06, .18);
+    };
+    c.addEventListener('click', reveal);
+    c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); reveal(); } });
+    d.appendChild(c);
+    return d;
+}
+
+/* ===== 近義詞 ===== */
+function splitWord(w) { const m = w.trim().match(/^([^\x00-\x7F]+?)\s*([A-Za-z].*)$/); return m ? `<b>${esc(m[1])}</b><small>${esc(m[2])}</small>` : `<b>${esc(w)}</b>`; }
+function synSlide(s) {
+    const d = el('div', 'slide ss');
+    d.appendChild(optGrid(s.opts, [], false));
+    const c = el('div', 'card tw');
+    c.appendChild(tag(esc(s.label)));
+    const t = el('table', 'sy');
+    s.rows.forEach((r, i) => {
+        const tr = el('tr');
+        tr.innerHTML = `<td class="k">${r[0]}</td><td class="w">${splitWord(r[1].replace(/<[^>]*>/g, ''))}</td><td class="m">${r[2]}</td><td class="e">${r[3]}</td>`;
+        t.appendChild(tr);
+    });
+    c.appendChild(t);
+    d.appendChild(c);
+    return d;
+}
+
+/* ===== 文字自動縮放 ===== */
+function fitText(e) {
+    const box = e.parentElement;
+    if (!box || !box.clientWidth) return;
+    const cs = getComputedStyle(box);
+    const W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const wrap = e.classList.contains('wrap');
+    const w = wrap ? W : W * 0.9;   // 左右各留 5% 呼吸空間
+    const ok = () => wrap ? (e.scrollHeight <= h && e.scrollWidth <= e.clientWidth + 1) : (e.scrollWidth <= w && e.scrollHeight <= h);
+    let lo = 6, hi = Math.max(10, wrap ? h : Math.min(h / 1.15, w));
+    if (!wrap) {   // 單行：量一次再等比例換算（字寬與字級成正比），只需 2～3 次排版
+        e.style.fontSize = '100px';
+        let fs = Math.min(hi, 100 * w / Math.max(1, e.scrollWidth), 100 * h / Math.max(1, e.scrollHeight));
+        e.style.fontSize = fs + 'px';
+        for (let k = 0; k < 8 && !ok() && fs > 6; k++) { fs *= 0.94; e.style.fontSize = fs + 'px'; }
+        e.style.fontSize = Math.max(6, Math.floor(fs)) + 'px';
+        return;
+    }
+    // 多行：依面積估算起點，只在附近搜尋
+    e.style.fontSize = '20px';
+    const est = 20 * Math.sqrt((W * h) / Math.max(1, e.scrollWidth * e.scrollHeight));
+    lo = Math.max(6, est * .55); hi = Math.min(hi, est * 1.25);
+    e.style.fontSize = hi + 'px';
+    if (ok()) return;
+    for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2;
+        e.style.fontSize = mid + 'px';
+        if (ok()) lo = mid; else hi = mid;
+    }
+    e.style.fontSize = Math.floor(lo) + 'px';
+    for (let k = 0; k < 12 && !ok() && lo > 6; k++) { lo *= 0.9; e.style.fontSize = Math.floor(lo) + 'px'; }
+}
+function fitTable(s) {
+    const t = s.querySelector('table.sy'); if (!t) return;
+    const box = t.parentElement, cs = getComputedStyle(box);
+    const W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const H = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // 說明欄寬度（以 em 計，字級改變時斷行不變）試幾種，取能放最大的一種（左右不留大片空白）
+    const B = 12;
+    t.style.transform = ''; t.style.fontSize = B + 'px';
+    let best = [0, 14];
+    [9, 14, 22, 34, 50].forEach(mw => {
+        t.style.setProperty('--mw', mw);
+        const k = Math.min(W / t.offsetWidth, H / t.offsetHeight);
+        if (k >= best[0] * 0.995) best = [k, mw];   // 一樣大時取較寬（少斷行）
+    });
+    t.style.setProperty('--mw', best[1]);
+    let fs = Math.min(64, B * best[0]);
+    if (fs >= 12) {   // 一般情形：直接換算字級，再微調到不溢出
+        t.style.fontSize = fs + 'px';
+        for (let k = 0; k < 10 && (t.offsetWidth > W || t.offsetHeight > H); k++) { fs *= 0.95; t.style.fontSize = fs + 'px'; }
+        t.style.fontSize = Math.floor(fs) + 'px';
+    } else {          // 很小的螢幕：瀏覽器有最小字級，改用等比例縮小
+        t.style.fontSize = '12px';
+        const k = Math.min(W / t.offsetWidth, H / t.offsetHeight) * 0.98;
+        t.style.transform = `scale(${k})`;
+    }
+}
+function fitSlide(s, force) {
+    if (!s) return;
+    // 同一個畫面大小只算一次（回到看過的頁面不必重算）
+    const st = document.getElementById('stage'), key = st.clientWidth + 'x' + st.clientHeight;
+    if (!force && s.dataset.fit === key) return;
+    s.dataset.fit = key;
+    s.querySelectorAll('.fit').forEach(f => { if (f.offsetParent !== null) fitText(f); });
+    // 同一組（選項 A～J、動詞表）字級一致，取最小值
+    s.querySelectorAll('.uni').forEach(g => ['.box.c>.fit', '.box.r>.fit'].forEach(sel => {
+        const fs = [...g.querySelectorAll(sel)].filter(f => f.offsetParent !== null);
+        if (fs.length < 2) return;
+        const m = Math.min(...fs.map(f => parseFloat(f.style.fontSize) || 99));
+        fs.forEach(f => f.style.fontSize = m + 'px');
+    }));
+    if (s.classList.contains('rf')) ['.box.h>.fit', '.box.r>.fit', '.box.dd>.fit'].forEach(sel => {
+        const fs = [...s.querySelectorAll(sel)], v = fs.map(f => parseFloat(f.style.fontSize) || 99);
+        const med = [...v].sort((x, y) => x - y)[v.length >> 1];
+        const m = Math.min(...v.filter(x => x >= med * .6));   // 特別長的那張自己縮，不拖累其他張
+        fs.forEach((f, i) => { if (v[i] > m) f.style.fontSize = m + 'px'; });
+    });
+    if (s.classList.contains('ss')) fitTable(s);
+}
+
+/* ===== 建立所有頁面 ===== */
+const slideInfo = [];
+let currentSlide = 0;
+function initGame() {
+    const stage = document.getElementById('stage');
+    const add = (node, label, name, sec) => { node.id = 'slide-' + slideInfo.length; slideInfo.push({ label, name, sec }); stage.appendChild(node); };
+    const cov = el('div', 'slide cover'); cov.innerHTML = coverHTML();
+    add(cov, '入口', '入口頁', '');
+    let sec = '';
+    DATA.slides.forEach(s => {
+        if (s.kind === 'ri') { sec = s.round; add(roundSlide(s), s.round, `${s.round} 規則`, sec); }
+        else if (s.kind === 'rf') { if (s.sec) sec = s.sec; add(refSlide(s), s.label, s.name, sec); }
+        else if (s.kind === 'is') add(instSlide(s), '說明', '作答說明', sec);
+        else if (s.kind === 'qs') add(quizSlide(s), s.label, `${s.label} 看圖`, sec);
+        else if (s.kind === 'fs') add(fillSlide(s), `第${s.no}題`, `第${s.no}題 填空`, sec);
+        else if (s.kind === 'ss') { sec = s.label; add(synSlide(s), s.label, `${s.label} ${s.idx}`, sec); }
+    });
+    document.getElementById('startBtn').addEventListener('click', () => showSlide(1));
+    buildList();
+    showSlide(0);
+}
+const LAST = () => slideInfo.length - 1;
+function loadImgs(k) { const sl = document.getElementById('slide-' + k); if (sl) sl.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); }); }
+function showSlide(index) {
+    const target = document.getElementById('slide-' + index);
+    if (!target) return;
+    document.querySelectorAll('.slide').forEach(s => { s.classList.remove('active'); s.inert = true; });
+    target.classList.add('active');
+    target.inert = false;
+    currentSlide = index;
+    document.body.classList.toggle('is-cover', index === 0);
+    document.getElementById('qno').textContent = slideInfo[index].label;
+    document.getElementById('count').innerHTML = `${index}<small>/${LAST()}</small>`;
+    document.getElementById('bar').style.width = `${(index / LAST()) * 100}%`;
+    document.getElementById('prevBtn').disabled = index <= 1;
+    document.getElementById('nextBtn').disabled = index >= LAST();
+    [index, index + 1, index + 2, index - 1].forEach(loadImgs);
+    fitSlide(target);
+}
+function nextSlide() { if (currentSlide >= 1 && currentSlide < LAST()) showSlide(currentSlide + 1); }
+function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+document.getElementById('prevBtn').addEventListener('click', prevSlide);
+document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+/* ===== 題目一覽 ===== */
+const list = document.getElementById('list');
+function buildList() {
+    const g = document.getElementById('listGrid');
+    let sec = null;
+    for (let i = 1; i <= LAST(); i++) {
+        const info = slideInfo[i];
+        if (info.sec !== sec) { sec = info.sec; g.appendChild(el('div', 'l-sec', esc(sec))); }
+        const b = el('button', 'l-item', `<span>${i}</span>${esc(info.name)}`);
+        b.type = 'button'; b.dataset.i = i;
+        b.addEventListener('click', () => { closeList(); showSlide(i); });
+        g.appendChild(b);
+    }
+}
+function openList() {
+    list.querySelectorAll('.l-item').forEach(b => b.classList.toggle('cur', +b.dataset.i === currentSlide));
+    list.hidden = false;
+    const cur = list.querySelector('.l-item.cur') || list.querySelector('.l-item');
+    if (cur) { cur.focus(); cur.scrollIntoView({ block: 'center' }); }
+}
+function closeList() { list.hidden = true; }
+document.getElementById('listBtn').addEventListener('click', openList);
+document.getElementById('listClose').addEventListener('click', closeList);
+document.getElementById('homeBtn').addEventListener('click', () => showSlide(0));
+
+/* ===== 鍵盤與滑動換頁（與舊版相同：← → 空白鍵 PageUp PageDown Home End、左右滑） ===== */
+document.addEventListener('keydown', (e) => {
+    if (!list.hidden) { if (e.key === 'Escape') closeList(); return; }
+    if (!pop.hidden) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hidePop(); } return; }
+    if (!document.getElementById('tqrfull').hidden) return;
+    if (currentSlide === 0) return;   // 入口頁：只能按「開始遊戲」進入
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !(e.target.closest && e.target.closest('button,a,[role=button]')))) { e.preventDefault(); nextSlide(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prevSlide(); }
+    else if (k === 'Home') { e.preventDefault(); showSlide(1); }
+    else if (k === 'End') { e.preventDefault(); showSlide(LAST()); }
+});
+let tx = 0, ty = 0;
+document.getElementById('stage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+document.getElementById('stage').addEventListener('touchend', e => {
+    if (currentSlide === 0) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) nextSlide(); else prevSlide(); }
+}, { passive: true });
+// 禁止右鍵選單與選取文字（與舊版相同）
+document.addEventListener('contextmenu', (e) => { e.preventDefault(); return false; });
+document.addEventListener('selectstart', (e) => e.preventDefault());
+
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => fitSlide(document.getElementById('slide-' + currentSlide), true), 80); });
+initGame();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { document.querySelectorAll('.slide').forEach(x => delete x.dataset.fit); fitSlide(document.getElementById('slide-' + currentSlide)); });
+// 背景預載全部圖片（與舊版相同）
+window.addEventListener('load', () => { Object.values(IMGS).forEach(u => { const i = new Image(); i.src = u; }); });
+</script>
 <div id="tqrfull" hidden title="點一下關閉"><div class="qrimg"><svg viewBox="0 0 39 39" role="img" aria-label="本課講義 QR code：廚子 Part 2"><rect width="39" height="39" fill="#fff"/><path fill="#000" shape-rendering="crispEdges" d="M12 1h1v1h-1zM15 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM24 1h2v1h-2zM27 1h1v1h-1zM9 2h1v1h-1zM12 2h3v1h-3zM16 2h2v1h-2zM19 2h1v1h-1zM21 2h1v1h-1zM23 2h2v1h-2zM26 2h2v1h-2zM29 2h1v1h-1zM9 3h5v1h-5zM15 3h1v1h-1zM20 3h5v1h-5zM26 3h2v1h-2zM9 4h3v1h-3zM13 4h5v1h-5zM19 4h2v1h-2zM23 4h5v1h-5zM9 5h1v1h-1zM11 5h3v1h-3zM15 5h1v1h-1zM17 5h2v1h-2zM22 5h2v1h-2zM25 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM15 6h3v1h-3zM25 6h3v1h-3zM29 6h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM11 8h1v1h-1zM14 8h1v1h-1zM19 8h4v1h-4zM24 8h3v1h-3zM28 8h2v1h-2zM3 9h1v1h-1zM6 9h6v1h-6zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h2v1h-2zM22 9h2v1h-2zM25 9h2v1h-2zM29 9h2v1h-2zM32 9h5v1h-5zM1 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM11 10h2v1h-2zM14 10h1v1h-1zM19 10h1v1h-1zM22 10h2v1h-2zM26 10h1v1h-1zM32 10h1v1h-1zM35 10h1v1h-1zM37 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h5v1h-5zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM22 11h2v1h-2zM25 11h1v1h-1zM28 11h1v1h-1zM30 11h2v1h-2zM33 11h3v1h-3zM37 11h1v1h-1zM16 12h1v1h-1zM20 12h5v1h-5zM27 12h3v1h-3zM32 12h3v1h-3zM37 12h1v1h-1zM1 13h1v1h-1zM4 13h4v1h-4zM9 13h3v1h-3zM13 13h3v1h-3zM18 13h1v1h-1zM20 13h1v1h-1zM23 13h1v1h-1zM29 13h1v1h-1zM31 13h2v1h-2zM34 13h1v1h-1zM3 14h1v1h-1zM9 14h2v1h-2zM17 14h1v1h-1zM20 14h2v1h-2zM23 14h1v1h-1zM28 14h1v1h-1zM30 14h3v1h-3zM35 14h1v1h-1zM37 14h1v1h-1zM1 15h3v1h-3zM5 15h5v1h-5zM11 15h3v1h-3zM17 15h5v1h-5zM23 15h2v1h-2zM26 15h1v1h-1zM28 15h2v1h-2zM32 15h4v1h-4zM37 15h1v1h-1zM3 16h2v1h-2zM8 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM17 16h2v1h-2zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM28 16h1v1h-1zM30 16h1v1h-1zM32 16h1v1h-1zM34 16h1v1h-1zM37 16h1v1h-1zM1 17h1v1h-1zM3 17h2v1h-2zM6 17h3v1h-3zM15 17h2v1h-2zM20 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM28 17h2v1h-2zM31 17h2v1h-2zM36 17h2v1h-2zM2 18h1v1h-1zM4 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM14 18h2v1h-2zM17 18h7v1h-7zM26 18h1v1h-1zM28 18h2v1h-2zM31 18h2v1h-2zM35 18h1v1h-1zM37 18h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h4v1h-4zM15 19h4v1h-4zM22 19h2v1h-2zM25 19h6v1h-6zM33 19h1v1h-1zM35 19h1v1h-1zM37 19h1v1h-1zM2 20h4v1h-4zM9 20h3v1h-3zM13 20h6v1h-6zM20 20h1v1h-1zM23 20h2v1h-2zM27 20h3v1h-3zM32 20h3v1h-3zM3 21h3v1h-3zM7 21h3v1h-3zM12 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM22 21h4v1h-4zM29 21h1v1h-1zM31 21h1v1h-1zM34 21h1v1h-1zM36 21h1v1h-1zM5 22h1v1h-1zM9 22h5v1h-5zM15 22h2v1h-2zM18 22h3v1h-3zM22 22h2v1h-2zM28 22h1v1h-1zM30 22h3v1h-3zM34 22h1v1h-1zM37 22h1v1h-1zM1 23h4v1h-4zM6 23h2v1h-2zM12 23h1v1h-1zM16 23h1v1h-1zM21 23h2v1h-2zM25 23h6v1h-6zM32 23h2v1h-2zM37 23h1v1h-1zM1 24h1v1h-1zM8 24h1v1h-1zM10 24h2v1h-2zM14 24h2v1h-2zM17 24h1v1h-1zM19 24h1v1h-1zM22 24h1v1h-1zM24 24h2v1h-2zM27 24h2v1h-2zM30 24h1v1h-1zM32 24h1v1h-1zM34 24h1v1h-1zM36 24h2v1h-2zM1 25h3v1h-3zM7 25h1v1h-1zM9 25h3v1h-3zM13 25h5v1h-5zM19 25h1v1h-1zM22 25h2v1h-2zM26 25h2v1h-2zM29 25h1v1h-1zM31 25h2v1h-2zM34 25h1v1h-1zM36 25h2v1h-2zM2 26h1v1h-1zM4 26h3v1h-3zM9 26h1v1h-1zM11 26h1v1h-1zM16 26h3v1h-3zM23 26h1v1h-1zM27 26h2v1h-2zM34 26h1v1h-1zM37 26h1v1h-1zM1 27h2v1h-2zM4 27h2v1h-2zM7 27h1v1h-1zM9 27h1v1h-1zM11 27h4v1h-4zM16 27h1v1h-1zM18 27h2v1h-2zM22 27h3v1h-3zM27 27h2v1h-2zM30 27h3v1h-3zM35 27h3v1h-3zM3 28h1v1h-1zM5 28h2v1h-2zM8 28h3v1h-3zM16 28h2v1h-2zM20 28h4v1h-4zM27 28h1v1h-1zM30 28h3v1h-3zM34 28h1v1h-1zM36 28h2v1h-2zM1 29h3v1h-3zM6 29h12v1h-12zM20 29h2v1h-2zM23 29h3v1h-3zM29 29h6v1h-6zM9 30h1v1h-1zM12 30h1v1h-1zM18 30h4v1h-4zM23 30h3v1h-3zM27 30h1v1h-1zM29 30h1v1h-1zM33 30h2v1h-2zM36 30h2v1h-2zM9 31h2v1h-2zM12 31h1v1h-1zM15 31h1v1h-1zM18 31h1v1h-1zM20 31h1v1h-1zM22 31h1v1h-1zM24 31h1v1h-1zM26 31h2v1h-2zM29 31h1v1h-1zM31 31h1v1h-1zM33 31h3v1h-3zM37 31h1v1h-1zM9 32h1v1h-1zM13 32h2v1h-2zM18 32h1v1h-1zM23 32h3v1h-3zM27 32h3v1h-3zM33 32h2v1h-2zM36 32h1v1h-1zM10 33h1v1h-1zM13 33h2v1h-2zM17 33h3v1h-3zM21 33h2v1h-2zM25 33h1v1h-1zM28 33h6v1h-6zM36 33h1v1h-1zM10 34h3v1h-3zM14 34h2v1h-2zM19 34h2v1h-2zM22 34h2v1h-2zM25 34h2v1h-2zM28 34h1v1h-1zM32 34h4v1h-4zM37 34h1v1h-1zM9 35h1v1h-1zM11 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM20 35h1v1h-1zM22 35h2v1h-2zM25 35h1v1h-1zM29 35h1v1h-1zM33 35h5v1h-5zM10 36h1v1h-1zM12 36h1v1h-1zM18 36h3v1h-3zM23 36h3v1h-3zM27 36h1v1h-1zM29 36h1v1h-1zM31 36h2v1h-2zM11 37h1v1h-1zM13 37h1v1h-1zM22 37h2v1h-2zM25 37h1v1h-1zM27 37h1v1h-1zM29 37h1v1h-1zM31 37h2v1h-2zM34 37h1v1h-1zM37 37h1v1h-1z"/><path fill="#000" fill-rule="evenodd" d="M3.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM33.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM33.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM33.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM3.2 31h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 32h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 33h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9z"/><text text-anchor="middle" dominant-baseline="central" font-family='"Microsoft JhengHei","PingFang TC","Noto Sans TC","IansuiHak",sans-serif' font-weight="700" font-size="5.20" fill="#FF0033" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"><tspan x="19.5" y="19.50">廚子 Part 2</tspan></text></svg></div><div class="qrft"><div class="qrh">點一下畫面關閉</div><div class="qrc">© 2026 詹宗龍（臺中明道中學）</div></div></div>
 <script>
+/* 全螢幕／QR code（QR 連本網頁網址） */
 (function(){
-var d=document,de=d.documentElement,fr=d.getElementById('pg'),b=d.getElementById('tqrb'),fb=d.getElementById('tqrf'),f=d.getElementById('tqrfull'),fs=false;
-fr.src='page.html'+location.search+location.hash;          // 網址參數、錨點原樣帶給原網頁
+var d=document,de=d.documentElement,b=d.getElementById('tqrb'),fb=d.getElementById('tqrf'),f=d.getElementById('tqrfull'),fs=false;
 function fsEl(){return d.fullscreenElement||d.webkitFullscreenElement;}
-function fsReq(){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(!r)return Promise.reject();var p=r.call(de);return p&&p.then?p:Promise.resolve();}
-function fsExit(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x&&fsEl()){var p=x.call(d);if(p&&p.catch)p.catch(function(){});}}
-function back(){try{fr.contentWindow.focus();}catch(e){}}  // 按完按鈕把焦點還給網頁（方向鍵、空白鍵照常可用）
-if(fb&&!(de.requestFullscreen||de.webkitRequestFullscreen)){fb.parentNode.removeChild(fb);fb=null;}
-function close(){if(f.hidden)return;f.hidden=true;if(fs)fsExit();fs=false;back();}
-b.addEventListener('click',function(){f.hidden=false;if(!fsEl())fsReq().then(function(){fs=true;}).catch(function(){});});
-if(fb)fb.addEventListener('click',function(){if(fsEl())fsExit();else fsReq().catch(function(){});back();});
+function fsReq(){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(!r)return Promise.reject();var x=r.call(de);return x&&x.then?x:Promise.resolve();}
+function fsExit(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x&&fsEl()){var q=x.call(d);if(q&&q.catch)q.catch(function(){});}}
+if(!(de.requestFullscreen||de.webkitRequestFullscreen)){fb.parentNode.removeChild(fb);fb=null;}
+function close(){if(f.hidden)return;f.hidden=true;if(fs)fsExit();fs=false;}
+b.addEventListener('click',function(){f.hidden=false;if(!fsEl())fsReq().then(function(){fs=true;}).catch(function(){});b.blur();});
+if(fb)fb.addEventListener('click',function(){if(fsEl())fsExit();else fsReq().catch(function(){});fb.blur();});
 f.addEventListener('click',close);
-function esc(e){if(!f.hidden&&e.key==='Escape')close();}
-d.addEventListener('keydown',esc);
-fr.addEventListener('load',function(){try{fr.contentDocument.addEventListener('keydown',esc);bridge();}catch(e){}back();});
-// 原網頁自己的全螢幕（按鈕、發音表）→ 改成整個外框全螢幕，按鈕列跟著留在畫面上
-function bridge(){var w=fr.contentWindow,cd=fr.contentDocument,E=w.Element.prototype,D=w.Document.prototype;
-  E.requestFullscreen=E.webkitRequestFullscreen=function(){return fsReq();};
-  cd.exitFullscreen=cd.webkitExitFullscreen=function(){fsExit();return Promise.resolve();};
-  ['fullscreenElement','webkitFullscreenElement'].forEach(function(k){Object.defineProperty(cd,k,{configurable:true,get:function(){return fsEl()?cd.documentElement:null;}});});}
-function fsc(){var on=!!fsEl(),t=on?'離開全螢幕':'全螢幕';if(fb){fb.classList.toggle('on',on);fb.title=t;fb.setAttribute('aria-label',t);}if(!on&&fs){fs=false;f.hidden=true;}
-  try{var w=fr.contentWindow;fr.contentDocument.dispatchEvent(new w.Event('fullscreenchange'));}catch(e){}}
+d.addEventListener('keydown',function(e){if(!f.hidden&&e.key==='Escape')close();},true);
+function fsc(){var on=!!fsEl(),t=on?'離開全螢幕':'全螢幕';if(fb){fb.classList.toggle('on',on);fb.title=t;fb.setAttribute('aria-label',t);}if(!on&&fs){fs=false;f.hidden=true;}}
 d.addEventListener('fullscreenchange',fsc);d.addEventListener('webkitfullscreenchange',fsc);
 })();
 </script>
