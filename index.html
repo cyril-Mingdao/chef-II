@@ -787,7 +787,7 @@ d.addEventListener('fullscreenchange',fsc);d.addEventListener('webkitfullscreenc
 /* 下載鈕：先預覽（不進入全螢幕），再按「下載 PDF」。Chrome／Edge 電腦版開「另存新檔」並預設桌面，其他瀏覽器用一般下載。
    © 2026 詹宗龍（臺中明道中學） */
 (() => {
-  const DOCS = [{"tab": "講義(小組)", "title": "學思達講義(小組)《廚子𠢕煮食 II》", "img": ["handout-1.webp?v=18d7c3c1", "handout-2.webp?v=1fb31b00", "handout-3.webp?v=ae54f592", "handout-4.webp?v=7203b038", "handout-5.webp?v=a8c18e12"], "pdf": "handout.pdf?v=e6e9972a", "name": "詹宗龍-廚子𠢕煮食II-學思達講義(小組).pdf", "wide": true}], LINKS = [];
+  const DOCS = [{"tab": "講義(小組)", "title": "學思達講義(小組)《廚子𠢕煮食 II》", "img": ["handout-1.webp?v=18d7c3c1", "handout-2.webp?v=1fb31b00", "handout-3.webp?v=ae54f592", "handout-4.webp?v=7203b038", "handout-5.webp?v=a8c18e12"], "pdf": "handout.pdf?v=e6e9972a", "name": "詹宗龍-廚子𠢕煮食II-學思達講義(小組).pdf", "wide": true}, {"tab": "講義(個人)", "title": "學思達講義(個人)《廚子𠢕煮食 II》", "img": ["handout-personal-1.webp?v=6a059a62", "handout-personal-2.webp?v=cca870d2"], "pdf": "handout-personal.pdf?v=0804a71d", "name": "詹宗龍-廚子𠢕煮食II-學思達講義(個人).pdf", "wide": true}], LINKS = [];
   const d = document, $ = id => d.getElementById(id);
   const ov = d.createElement('div');
   ov.id = 'thk'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '下載');
